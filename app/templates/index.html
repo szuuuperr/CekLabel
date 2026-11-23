@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title|default('CekLabel – Cek Label Makanan Kemasan') }}{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+  <div class="container py-5">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <span class="badge text-bg-primary-subtle text-primary-emphasis mb-3">
+          <i class="bi bi-stars me-1" aria-hidden="true"></i>Literasi label makanan, lebih mudah
+        </span>
+        <h1 class="display-5 fw-bold lh-sm mb-3">Pahami label makanan kemasan dalam hitungan detik.</h1>
+        <p class="lead text-body-secondary mb-4">
+          CekLabel membaca daftar bahan dan tabel nilai gizi, lalu merangkum kandungan gula, garam,
+          pengawet, pemanis, serta alergen yang perlu kamu perhatikan. Hasilnya sederhana, personal,
+          dan mudah dipahami tanpa harus menjadi ahli gizi.
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+          {% if current_user.is_authenticated %}
+            <a class="btn btn-primary btn-lg" href="{{ url_for('scan.new') }}">
+              <i class="bi bi-camera me-2" aria-hidden="true"></i>Mulai Scan
+            </a>
+          {% else %}
+            <a class="btn btn-primary btn-lg" href="{{ url_for('auth.login') }}">
+              <i class="bi bi-camera me-2" aria-hidden="true"></i>Mulai Scan
+            </a>
+            <a class="btn btn-outline-primary btn-lg" href="{{ url_for('auth.register') }}">Buat Akun</a>
+          {% endif %}
+          <a class="btn btn-outline-secondary btn-lg" href="{{ url_for('main.about') }}">Pelajari CekLabel</a>
+        </div>
+        <p class="small text-muted mt-3 mb-0">
+          <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
+          Bisa dicoba tanpa akun melalui tombol "Lanjutkan sebagai Tamu" di halaman masuk.
+        </p>
+      </div>
+      <div class="col-lg-5">
+        <div class="card hero-card shadow-sm border-0">
+          <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <span class="text-muted small fw-semibold">CONTOH HASIL SCAN</span>
+              <span class="badge text-bg-success">Aman</span>
+            </div>
+            <h2 class="h5 fw-bold mb-1">Minuman Buah Kemasan</h2>
+            <p class="small text-muted mb-4">250 ml per sajian</p>
+            <div class="d-flex align-items-baseline gap-2 mb-3">
+              <span class="display-6 fw-bold text-success mb-0">82</span>
+              <span class="text-muted">/ 100</span>
+            </div>
+            <ul class="list-unstyled small mb-0">
+              <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i>Gula 6 g per sajian — masih dalam batas harian</li>
+              <li class="mb-2"><i class="bi bi-exclamation-circle-fill text-warning me-2" aria-hidden="true"></i>Mengandung pengawet: natrium benzoat</li>
+              <li><i class="bi bi-check-circle-fill text-success me-2" aria-hidden="true"></i>Tidak ada alergen yang cocok dengan profilmu</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="container py-5" aria-labelledby="cara-kerja">
+  <div class="text-center mb-5">
+    <h2 class="fw-bold" id="cara-kerja">Cara Kerja CekLabel</h2>
+    <p class="text-body-secondary mb-0">Empat langkah singkat dari foto kemasan sampai rekomendasi yang bisa dipakai.</p>
+  </div>
+  <div class="row g-4">
+    <div class="col-12 col-sm-6 col-lg-3">
+      <div class="card h-100 step-card border-0 shadow-sm">
+        <div class="card-body p-4">
+          <div class="step-number mb-3">1</div>
+          <h3 class="h6 fw-bold">Ambil Foto Label</h3>
+          <p class="small text-body-secondary mb-0">Foto komposisi dan tabel nilai gizi dengan cahaya yang cukup. Kamu bisa unggah hingga 3 foto.</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-3">
+      <div class="card h-100 step-card border-0 shadow-sm">
+        <div class="card-body p-4">
+          <div class="step-number mb-3">2</div>
+          <h3 class="h6 fw-bold">Baca Teks Otomatis</h3>
+          <p class="small text-body-secondary mb-0">OCR mengekstrak daftar bahan dan angka gizi. Kamu bisa mengoreksi hasilnya bila kurang tepat.</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-3">
+      <div class="card h-100 step-card border-0 shadow-sm">
+        <div class="card-body p-4">
+          <div class="step-number mb-3">3</div>
+          <h3 class="h6 fw-bold">Dapatkan Skor Personal</h3>
+          <p class="small text-body-secondary mb-0">Skor 0–100 dihitung dari profil kesehatanmu: alergen, gula, natrium, dan kondisi khusus.</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-3">
+      <div class="card h-100 step-card border-0 shadow-sm">
+        <div class="card-body p-4">
+          <div class="step-number mb-3">4</div>
+          <h3 class="h6 fw-bold">Tanyakan & Bandingkan</h3>
+          <p class="small text-body-secondary mb-0">Chat dengan asisten berbasis pedoman resmi atau bandingkan dua produk sebelum membeli.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="bg-light py-5" aria-labelledby="pengguna">
+  <div class="container">
+    <div class="text-center mb-5">
+      <h2 class="fw-bold" id="pengguna">Dibuat untuk Siapa?</h2>
+      <p class="text-body-secondary mb-0">Satu alat, banyak kebutuhan sehari-hari.</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-12 col-md-6 col-lg-3">
+        <div class="persona-card text-center h-100 p-4">
+          <i class="bi bi-people-fill fs-2 text-primary mb-3" aria-hidden="true"></i>
+          <h3 class="h6 fw-bold">Keluarga & Orang Tua</h3>
+          <p class="small text-body-secondary mb-0">Cek camilan anak dan pantau gula serta alergen sebelum masuk keranjang belanja.</p>
+        </div>
+      </div>
+      <div class="col-12 col-md-6 col-lg-3">
+        <div class="persona-card text-center h-100 p-4">
+          <i class="bi bi-heart-pulse-fill fs-2 text-danger mb-3" aria-hidden="true"></i>
+          <h3 class="h6 fw-bold">Penderita Diabetes</h3>
+          <p class="small text-body-secondary mb-0">Lihat kandungan gula per sajian dan bandingkan dengan batas harian yang kamu atur.</p>
+        </div>
+      </div>
+      <div class="col-12 col-md-6 col-lg-3">
+        <div class="persona-card text-center h-100 p-4">
+          <i class="bi bi-exclamation-triangle-fill fs-2 text-warning mb-3" aria-hidden="true"></i>
+          <h3 class="h6 fw-bold">Punya Alergi Makanan</h3>
+          <p class="small text-body-secondary mb-0">Peringatan alergen ditampilkan di bagian paling atas ketika bahan cocok dengan profilmu.</p>
+        </div>
+      </div>
+      <div class="col-12 col-md-6 col-lg-3">
+        <div class="persona-card text-center h-100 p-4">
+          <i class="bi bi-basket-fill fs-2 text-success mb-3" aria-hidden="true"></i>
+          <h3 class="h6 fw-bold">Pembeli Cermat</h3>
+          <p class="small text-body-secondary mb-0">Bandingkan dua produk, temukan alternatif, dan simpan riwayat scan favoritmu.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container py-5">
+  <div class="alert alert-warning border-warning subtle-disclaimer mb-0" role="note">
+    <div class="d-flex">
+      <i class="bi bi-exclamation-triangle-fill fs-4 me-3 flex-shrink-0" aria-hidden="true"></i>
+      <div>
+        <h2 class="h6 fw-bold mb-1">Catatan Penting sebelum Menggunakan CekLabel</h2>
+        <p class="small mb-0">{{ disclaimer }} Selalu baca kemasan asli dan konsultasikan keputusan kesehatan dengan tenaga kesehatan profesional.</p>
+        <a class="small fw-semibold d-inline-block mt-2" href="{{ url_for('main.disclaimer') }}">Baca disclaimer lengkap</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

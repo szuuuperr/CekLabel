@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Terjadi Kesalahan – CekLabel{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-7 text-center">
+      <div class="error-code" aria-hidden="true">500</div>
+      <h1 class="fw-bold h2 mt-3">Maaf, terjadi kesalahan pada server</h1>
+      <p class="text-body-secondary mb-4">
+        Halaman sedang tidak dapat ditampilkan. Kesalahan ini sudah dicatat. Silakan muat ulang setelah
+        beberapa saat atau kembali ke halaman utama.
+      </p>
+      <div class="d-flex flex-wrap justify-content-center gap-2">
+        <a class="btn btn-primary" href="{{ url_for('main.index') }}">
+          <i class="bi bi-house-door me-2" aria-hidden="true"></i>Kembali ke Beranda
+        </a>
+        <a class="btn btn-outline-primary" href="{{ url_for('scan.history') }}">Lihat Riwayat Scan</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

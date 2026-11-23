@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title|default('Metrik Evaluasi') }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <nav aria-label="Breadcrumb" class="mb-4">
+    <ol class="breadcrumb small mb-0">
+      <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Beranda</a></li>
+      <li class="breadcrumb-item"><a href="{{ url_for('dashboard.index') }}">Dashboard</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Evaluasi</li>
+    </ol>
+  </nav>
+
+  <header class="mb-4">
+    <h1 class="h2 fw-bold mb-1">Metrik Evaluasi Model</h1>
+    <p class="text-body-secondary mb-0">
+      Hasil evaluasi terbaru untuk setiap komponen: OCR, ekstraksi bahan, penilaian, dan chatbot.
+    </p>
+  </header>
+
+  {% if eval_runs %}
+    <div class="row g-4">
+      {% for component, run in eval_runs.items() %}
+        <div class="col-12 col-lg-6">
+          <article class="card h-100 border-0 shadow-sm eval-card">
+            <div class="card-body p-4">
+              <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+                <div>
+                  <h2 class="h5 fw-bold mb-1">{{ run.component|default(component, true)|replace('_', ' ')|title }}</h2>
+                  <p class="small text-muted mb-0">
+                    Versi dataset: {{ run.dataset_version|default('Tidak dicantumkan', true) }}
+                  </p>
+                </div>
+                <span class="badge bg-light text-dark border">
+                  <i class="bi bi-clock me-1" aria-hidden="true"></i>{{ run.created_at|datetime_id }}
+                </span>
+              </div>
+
+              <h3 class="h6 fw-bold mb-2">Metrik</h3>
+              <div class="d-flex flex-wrap gap-2 mb-3">
+                {% for metric_name, metric_value in (run.metrics or {}).items() %}
+                  <span class="metric-badge">
+                    <span class="metric-name">{{ metric_name|replace('_', ' ') }}</span>
+                    <span class="metric-value">{{ metric_value|num(3) if metric_value is not none else '-' }}</span>
+                  </span>
+                {% else %}
+                  <span class="small text-muted">Belum ada metrik yang tercatat.</span>
+                {% endfor %}
+              </div>
+
+              {% if run.notes %}
+                <div class="alert alert-light border small mb-0">
+                  <i class="bi bi-sticky me-2" aria-hidden="true"></i>{{ run.notes }}
+                </div>
+              {% endif %}
+            </div>
+          </article>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card border-0 shadow-sm">
+      <div class="card-body text-center py-5">
+        <i class="bi bi-clipboard-data fs-1 text-muted d-block mb-3" aria-hidden="true"></i>
+        <h2 class="h5 fw-bold">Belum ada data evaluasi</h2>
+        <p class="small text-body-secondary mb-3">
+          Metrik evaluasi belum tersedia. Jalankan proses seed data demo atau evaluasi model terlebih dahulu.
+        </p>
+        <a class="btn btn-outline-primary" href="{{ url_for('dashboard.index') }}">Kembali ke Dashboard</a>
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="alert alert-warning small mt-4 mb-0" role="note">
+    <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>
+    {{ disclaimer }}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title|default('Riwayat Chat') }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <nav aria-label="Breadcrumb" class="mb-4">
+    <ol class="breadcrumb small mb-0">
+      <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Beranda</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Riwayat Chat</li>
+    </ol>
+  </nav>
+
+  <header class="mb-4">
+    <h1 class="h2 fw-bold mb-1">Riwayat Percakapan</h1>
+    <p class="text-body-secondary mb-0">Lanjutkan diskusi tentang produk yang pernah kamu tanyakan.</p>
+  </header>
+
+  {% if sessions %}
+    <div class="row g-3">
+      {% for chat_session in sessions %}
+        <div class="col-12 col-md-6 col-lg-4">
+          <div class="card h-100 border-0 shadow-sm chat-history-card">
+            <div class="card-body p-4">
+              <div class="d-flex justify-content-between align-items-start mb-2">
+                <i class="bi bi-chat-square-text fs-3 text-primary" aria-hidden="true"></i>
+                <small class="text-muted">{{ chat_session.created_at|datetime_id }}</small>
+              </div>
+              <h2 class="h6 fw-bold mb-1">
+                {{ chat_session.title or ('Percakapan #' ~ chat_session.id) }}
+              </h2>
+              <p class="small text-body-secondary mb-3">
+                {% if chat_session.scan and chat_session.scan.product %}
+                  Tentang {{ chat_session.scan.product.name }}
+                {% else %}
+                  Pertanyaan umum tentang label makanan
+                {% endif %}
+              </p>
+              <a class="btn btn-sm btn-outline-primary" href="{{ url_for('chat.session', session_id=chat_session.id) }}">
+                Buka percakapan <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card border-0 shadow-sm">
+      <div class="card-body text-center py-5">
+        <i class="bi bi-chat-square-dots fs-1 text-muted d-block mb-3" aria-hidden="true"></i>
+        <h2 class="h5 fw-bold">Belum ada percakapan</h2>
+        <p class="small text-body-secondary mb-3">
+          Mulai chat dari halaman hasil scan untuk bertanya tentang kandungan suatu produk.
+        </p>
+        <a class="btn btn-primary" href="{{ url_for('scan.history') }}">Lihat Riwayat Scan</a>
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="alert alert-warning small mt-4 mb-0" role="note">
+    <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>
+    {{ disclaimer }}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title|default('Lupa Password') }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6 col-xl-5">
+      <div class="card auth-card shadow-sm border-0">
+        <div class="card-body p-4 p-sm-5">
+          <div class="text-center mb-4">
+            <i class="bi bi-key-fill fs-1 text-primary" aria-hidden="true"></i>
+            <h1 class="h3 fw-bold mt-2 mb-1">Lupa Password?</h1>
+            <p class="small text-body-secondary mb-0">Masukkan email terdaftar untuk menerima tautan penggantian password.</p>
+          </div>
+
+          <form method="post" action="{{ url_for('auth.request_password_reset') }}" novalidate>
+            {{ form.hidden_tag() }}
+
+            <div class="mb-4">
+              {{ form.email.label(class="form-label") }}
+              {{ form.email(class="form-control" ~ (' is-invalid' if form.email.errors else '')) }}
+              {% for error in form.email.errors %}
+                <div class="invalid-feedback d-block">{{ error }}</div>
+              {% endfor %}
+            </div>
+
+            <div class="d-grid">
+              {{ form.submit(class="btn btn-primary btn-lg") }}
+            </div>
+          </form>
+
+          <p class="text-center small text-body-secondary mt-4 mb-0">
+            <a href="{{ url_for('auth.login') }}"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Kembali ke halaman masuk</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

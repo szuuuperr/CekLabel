@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title|default('Bandingkan Produk') }}{% endblock %}
+
+{% macro product_panel(data, label, panel_color, badge_class) %}
+  {% set product = data.get('product') or {} %}
+  {% set nutr = data.get('nutrition') or {} %}
+  {% set result = data.get('result') or {} %}
+  {% set category = result.get('category') or '-' %}
+  {% set panel_score = result.get('score') %}
+  <div class="col-12 col-lg-6">
+    <div class="card h-100 border-0 shadow-sm compare-card">
+      <div class="card-header bg-{{ panel_color }} text-white d-flex justify-content-between align-items-center">
+        <span class="fw-bold">{{ label }}</span>
+        {% if panel_score is not none %}
+          <span class="badge text-bg-light">{{ panel_score }}/100</span>
+        {% endif %}
+      </div>
+      <div class="card-body p-4">
+        <h2 class="h5 fw-bold mb-1">{{ product.get('name') or 'Produk tidak diketahui' }}</h2>
+        <p class="small text-muted mb-3">
+          {{ product.get('brand') or '-' }}{% if product.get('category') %} · {{ product.get('category') }}{% endif %}
+        </p>
+        <span class="badge text-bg-{{ badge_class(category) }} mb-4">{{ category }}</span>
+
+        <h3 class="h6 fw-bold mb-2">Nilai Gizi per Sajian</h3>
+        <table class="table table-sm mb-4">
+          <caption class="visually-hidden">Nilai gizi {{ label }}</caption>
+          <tbody>
+            <tr><th scope="row">Ukuran sajian</th><td class="text-end">{{ nutr.get('serving_size')|default('-', true) }} {{ nutr.get('serving_unit')|default('', true) }}</td></tr>
+            <tr><th scope="row">Energi</th><td class="text-end">{{ nutr.get('energy_kcal')|default('-', true) }} kkal</td></tr>
+            <tr><th scope="row">Lemak</th><td class="text-end">{{ nutr.get('fat_g')|default('-', true) }} g</td></tr>
+            <tr><th scope="row">Lemak jenuh</th><td class="text-end">{{ nutr.get('sat_fat_g')|default('-', true) }} g</td></tr>
+            <tr><th scope="row">Gula</th><td class="text-end fw-semibold">{{ nutr.get('sugar_g')|default('-', true) }} g</td></tr>
+            <tr><th scope="row">Natrium</th><td class="text-end fw-semibold">{{ nutr.get('sodium_mg')|default('-', true) }} mg</td></tr>
+            <tr><th scope="row">Protein</th><td class="text-end">{{ nutr.get('protein_g')|default('-', true) }} g</td></tr>
+            <tr><th scope="row">Serat</th><td class="text-end">{{ nutr.get('fiber_g')|default('-', true) }} g</td></tr>
+          </tbody>
+        </table>
+
+        <h3 class="h6 fw-bold mb-2">Peringatan</h3>
+        <div class="mb-3">
+          {% set product_flags = result.get('flags') or {} %}
+          {% if product_flags %}
+            {% for flag_name, flag_value in product_flags.items() %}
+              {% if flag_value %}
+                <span class="badge bg-light text-dark border mb-1">{{ flag_name|replace('_', ' ') }}</span>
+              {% endif %}
+            {% endfor %}
+          {% else %}
+            <span class="small text-muted">Tidak ada flag khusus.</span>
+          {% endif %}
+        </div>
+
+        <h3 class="h6 fw-bold mb-2">Alasan Skor</h3>
+        <ul class="small mb-0 ps-3">
+          {% for reason in result.get('reasons') or [] %}
+            <li class="mb-1">
+              {% if reason is mapping %}
+                {{ reason.get('detail') or reason.get('factor') or '-' }}
+              {% else %}
+                {{ reason }}
+              {% endif %}
+            </li>
+          {% else %}
+            <li class="text-muted">Belum ada alasan yang tersedia.</li>
+          {% endfor %}
+        </ul>
+
+        <h3 class="h6 fw-bold mt-4 mb-2">Bahan Terdeteksi</h3>
+        <div class="d-flex flex-wrap gap-1">
+          {% for ingredient in data.get('ingredients') or [] %}
+            {% set ing = ingredient if ingredient is mapping else {} %}
+            <span class="badge bg-light text-dark border">{{ ing.get('canonical') or ing.get('raw_text') or '-' }}</span>
+          {% else %}
+            <span class="small text-muted">Tidak ada data bahan.</span>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+{% endmacro %}
+
+{% block content %}
+<div class="container py-5">
+  <nav aria-label="Breadcrumb" class="mb-4">
+    <ol class="breadcrumb small mb-0">
+      <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Beranda</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Bandingkan</li>
+    </ol>
+  </nav>
+
+  <header class="mb-4">
+    <h1 class="h2 fw-bold mb-1">Bandingkan Dua Produk</h1>
+    <p class="text-body-secondary mb-0">Lihat perbedaan gizi, skor, dan alasan penilaian secara berdampingan.</p>
+  </header>
+
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+      <form method="get" action="{{ url_for('compare.compare') }}" class="row g-3 align-items-end">
+        <div class="col-12 col-md-5">
+          <label class="form-label fw-semibold" for="scan-a">Produk A</label>
+          <select class="form-select" id="scan-a" name="a">
+            <option value="">-- Pilih scan --</option>
+            {% for scan in user_scans %}
+              <option value="{{ scan.id }}"{% if scan_a_id == scan.id %} selected{% endif %}>
+                {{ scan.product.name if scan.product else 'Produk tidak diketahui' }} (Scan #{{ scan.id }})
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-12 col-md-5">
+          <label class="form-label fw-semibold" for="scan-b">Produk B</label>
+          <select class="form-select" id="scan-b" name="b">
+            <option value="">-- Pilih scan --</option>
+            {% for scan in user_scans %}
+              <option value="{{ scan.id }}"{% if scan_b_id == scan.id %} selected{% endif %}>
+                {{ scan.product.name if scan.product else 'Produk tidak diketahui' }} (Scan #{{ scan.id }})
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-12 col-md-2">
+          <button type="submit" class="btn btn-primary w-100">
+            <i class="bi bi-columns-gap me-1" aria-hidden="true"></i>Bandingkan
+          </button>
+        </div>
+      </form>
+      {% if not user_scans %}
+        <p class="small text-muted mt-3 mb-0">
+          Kamu membutuhkan minimal satu scan selesai untuk memakai fitur ini.
+          <a href="{{ url_for('scan.new') }}">Mulai scan baru</a>.
+        </p>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if error %}
+    <div class="alert alert-warning" role="alert">
+      <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>{{ error }}
+    </div>
+  {% endif %}
+
+  {% if data_a and data_b %}
+    <div class="row g-4 mb-4">
+      {{ product_panel(data_a, 'Produk A', 'primary', badge_class) }}
+      {{ product_panel(data_b, 'Produk B', 'danger', badge_class) }}
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-body p-4">
+        <h2 class="h5 fw-bold mb-3"><i class="bi bi-radar me-2" aria-hidden="true"></i>Perbandingan Profil Nutrisi</h2>
+        <div id="radar-chart" style="height:420px" role="img" aria-label="Grafik radar perbandingan profil nutrisi dua produk">
+          <p class="chart-loading text-muted small text-center pt-5">Memuat grafik…</p>
+        </div>
+      </div>
+    </div>
+  {% elif not error %}
+    <div class="card border-0 shadow-sm">
+      <div class="card-body text-center py-5">
+        <i class="bi bi-columns-gap fs-1 text-muted d-block mb-3" aria-hidden="true"></i>
+        <h2 class="h5 fw-bold">Pilih dua produk untuk mulai membandingkan</h2>
+        <p class="small text-body-secondary mb-0">Gunakan dropdown di atas, lalu tekan tombol Bandingkan.</p>
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="alert alert-warning small mt-4 mb-0" role="note">
+    <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>
+    {{ disclaimer }}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+{% if data_a and data_b %}
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    if (typeof window.plotChart === 'function') {
+      window.plotChart('radar-chart', '{{ url_for("compare.compare_data", a=scan_a_id, b=scan_b_id) }}');
+    }
+  });
+</script>
+{% endif %}
+{% endblock %}

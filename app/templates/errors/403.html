@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Akses Ditolak – CekLabel{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-7 text-center">
+      <div class="error-code" aria-hidden="true">403</div>
+      <h1 class="fw-bold h2 mt-3">Kamu tidak memiliki akses ke halaman ini</h1>
+      <p class="text-body-secondary mb-4">
+        Halaman atau data ini hanya tersedia untuk pemiliknya. Jika kamu merasa ini adalah kesalahan,
+        pastikan sudah masuk dengan akun yang tepat.
+      </p>
+      <div class="d-flex flex-wrap justify-content-center gap-2">
+        {% if current_user.is_authenticated %}
+          <a class="btn btn-primary" href="{{ url_for('dashboard.index') }}">Buka Dashboard</a>
+        {% else %}
+          <a class="btn btn-primary" href="{{ url_for('auth.login') }}">Masuk ke Akun</a>
+        {% endif %}
+        <a class="btn btn-outline-primary" href="{{ url_for('main.index') }}">Kembali ke Beranda</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

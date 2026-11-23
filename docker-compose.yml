@@ -1,0 +1,232 @@
+# =============================================================================
+# CekLabel - docker-compose.yml
+# Orkestrasi container: web, worker, redis, db, nginx
+# Jalankan: docker-compose up -d
+# =============================================================================
+
+# --- Shared environment variables ---
+x-app-env: &app-env
+  FLASK_ENV: ${FLASK_ENV:-production}
+  FLASK_APP: wsgi:app
+  DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-ceklabel}:${POSTGRES_PASSWORD:-secret}@db:5432/${POSTGRES_DB:-ceklabel_db}
+  REDIS_URL: redis://redis:6379/0
+  CELERY_BROKER_URL: redis://redis:6379/0
+  CELERY_RESULT_BACKEND: redis://redis:6379/1
+  SECRET_KEY: ${SECRET_KEY:-dev-secret-change-in-production}
+  UPLOAD_FOLDER: /app/uploads
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+
+services:
+  # ---------------------------------------------------------------------------
+  # PostgreSQL - Database utama
+  # ---------------------------------------------------------------------------
+  db:
+    image: postgres:16-alpine
+    container_name: ceklabel_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-ceklabel}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-secret}
+      POSTGRES_DB: ${POSTGRES_DB:-ceklabel_db}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ceklabel} -d ${POSTGRES_DB:-ceklabel_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ceklabel_net
+
+  # ---------------------------------------------------------------------------
+  # Redis - Broker Celery + Cache
+  # ---------------------------------------------------------------------------
+  redis:
+    image: redis:7-alpine
+    container_name: ceklabel_redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ceklabel_net
+
+  # ---------------------------------------------------------------------------
+  # Flask Web Application
+  # ---------------------------------------------------------------------------
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    container_name: ceklabel_web
+    restart: unless-stopped
+    environment:
+      <<: *app-env
+    volumes:
+      - uploads_data:/app/uploads
+      - ./data:/app/data:ro
+      - ./logs:/app/logs
+    expose:
+      - "5000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: >
+      sh -c "flask init-db &&
+             gunicorn --bind 0.0.0.0:5000
+                      --workers 4
+                      --worker-class gevent
+                      --worker-connections 100
+                      --timeout 120
+                      --keep-alive 5
+                      --log-level info
+                      --access-logfile /app/logs/access.log
+                      --error-logfile /app/logs/error.log
+                      wsgi:app"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/api/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - ceklabel_net
+
+  # ---------------------------------------------------------------------------
+  # Celery Worker - Proses pipeline OCR async
+  # ---------------------------------------------------------------------------
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    container_name: ceklabel_worker
+    restart: unless-stopped
+    environment:
+      <<: *app-env
+      C_FORCE_ROOT: "true"
+    volumes:
+      - uploads_data:/app/uploads
+      - ./data:/app/data:ro
+      - ./logs:/app/logs
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    command: >
+      celery -A wsgi.celery worker
+             --loglevel=info
+             --concurrency=2
+             --queues=celery,scan_pipeline,default
+             --logfile=/app/logs/celery_worker.log
+             --max-tasks-per-child=50
+    healthcheck:
+      test: ["CMD", "celery", "-A", "wsgi.celery", "inspect", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - ceklabel_net
+
+  # ---------------------------------------------------------------------------
+  # Celery Beat - Penjadwal task periodik
+  # ---------------------------------------------------------------------------
+  beat:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    container_name: ceklabel_beat
+    restart: unless-stopped
+    environment:
+      <<: *app-env
+      C_FORCE_ROOT: "true"
+    volumes:
+      - uploads_data:/app/uploads
+      - ./logs:/app/logs
+    depends_on:
+      - worker
+    command: >
+      celery -A wsgi.celery beat
+             --loglevel=info
+             --scheduler celery.beat:PersistentScheduler
+             --logfile=/app/logs/celery_beat.log
+    networks:
+      - ceklabel_net
+
+  # ---------------------------------------------------------------------------
+  # Flower - Monitoring Celery (development)
+  # ---------------------------------------------------------------------------
+  flower:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    container_name: ceklabel_flower
+    restart: unless-stopped
+    environment:
+      <<: *app-env
+      FLOWER_PORT: 5555
+    depends_on:
+      - worker
+    command: >
+      celery -A wsgi.celery flower
+             --port=5555
+             --basic_auth=${FLOWER_USER:-admin}:${FLOWER_PASSWORD:-admin}
+    ports:
+      - "5555:5555"
+    networks:
+      - ceklabel_net
+    profiles:
+      - monitoring
+
+  # ---------------------------------------------------------------------------
+  # Nginx - Reverse Proxy + Static Files
+  # ---------------------------------------------------------------------------
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: ceklabel_nginx
+    restart: unless-stopped
+    volumes:
+      - ./docker/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./docker/nginx/conf.d/:/etc/nginx/conf.d/:ro
+      - uploads_data:/app/uploads:ro
+      - ./app/static:/app/static:ro
+      - ./logs/nginx:/var/log/nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    depends_on:
+      - web
+    networks:
+      - ceklabel_net
+
+# --- Named Volumes ---
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+  uploads_data:
+    driver: local
+
+# --- Networks ---
+networks:
+  ceklabel_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16

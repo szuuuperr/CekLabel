@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Ukuran Unggahan Terlalu Besar – CekLabel{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-7 text-center">
+      <div class="error-code" aria-hidden="true">413</div>
+      <h1 class="fw-bold h2 mt-3">Ukuran berkas terlalu besar</h1>
+      <p class="text-body-secondary mb-4">
+        Foto yang kamu unggah melebihi batas yang diizinkan. Coba kompres gambar atau ambil foto baru
+        dengan resolusi lebih kecil, lalu unggah kembali.
+      </p>
+      <div class="alert alert-info text-start" role="note">
+        <i class="bi bi-lightbulb me-2" aria-hidden="true"></i>
+        Tips: pastikan tulisan pada label tetap terbaca meski ukuran berkas diperkecil.
+      </div>
+      <div class="d-flex flex-wrap justify-content-center gap-2">
+        <a class="btn btn-primary" href="{{ url_for('scan.new') }}">
+          <i class="bi bi-arrow-repeat me-2" aria-hidden="true"></i>Coba Scan Lagi
+        </a>
+        <a class="btn btn-outline-primary" href="{{ url_for('main.index') }}">Kembali ke Beranda</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title|default('Scan Label Baru') }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <nav aria-label="Breadcrumb" class="mb-4">
+    <ol class="breadcrumb small mb-0">
+      <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Beranda</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Scan Baru</li>
+    </ol>
+  </nav>
+
+  <div class="row g-4">
+    <div class="col-12 col-lg-8">
+      <div class="card shadow-sm border-0">
+        <div class="card-body p-4 p-sm-5">
+          <h1 class="h3 fw-bold mb-1">Unggah Foto Label</h1>
+          <p class="text-body-secondary mb-4">
+            Foto bagian komposisi dan tabel nilai gizi kemasan. Kamu bisa mengunggah hingga 3 foto.
+          </p>
+
+          <form method="post" action="{{ url_for('scan.new') }}" enctype="multipart/form-data" novalidate>
+            {{ form.hidden_tag() }}
+
+            <div class="mb-4">
+              {{ form.image.label(class="form-label fw-semibold") }}
+              {{ form.image(id="image-input", class="form-control" ~ (' is-invalid' if form.image.errors else ''), accept="image/*", capture="environment") }}
+              <div class="form-text">
+                Format JPG, PNG, WEBP, HEIC, atau HEIF. Maksimal 10 MB per berkas.
+                Pada ponsel, tombol ini juga dapat membuka kamera belakang.
+              </div>
+              {% for error in form.image.errors %}
+                <div class="invalid-feedback d-block">{{ error }}</div>
+              {% endfor %}
+            </div>
+
+            <div class="mb-4 text-center">
+              <img id="image-preview" class="image-preview img-fluid rounded border d-none"
+                   alt="Pratinjau foto label yang dipilih">
+              <p id="image-preview-name" class="small text-muted mt-2 mb-0" aria-live="polite"></p>
+            </div>
+
+            {{ form.camera_data(id="camera-data") }}
+
+            <div class="mb-4">
+              {{ form.product_name_hint.label(class="form-label") }}
+              {{ form.product_name_hint(class="form-control" ~ (' is-invalid' if form.product_name_hint.errors else '')) }}
+              <div class="form-text">Opsional, membantu sistem mengenali produk dengan lebih tepat.</div>
+              {% for error in form.product_name_hint.errors %}
+                <div class="invalid-feedback d-block">{{ error }}</div>
+              {% endfor %}
+            </div>
+
+            <div class="d-grid d-sm-flex gap-2">
+              {{ form.submit(class="btn btn-primary btn-lg flex-sm-fill") }}
+              <a class="btn btn-outline-secondary btn-lg" href="{{ url_for('scan.history') }}">Lihat Riwayat</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-4">
+      <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body p-4">
+          <h2 class="h5 fw-bold mb-3"><i class="bi bi-lightbulb-fill text-warning me-2" aria-hidden="true"></i>Tips Foto yang Baik</h2>
+          <ul class="list-unstyled small mb-0 tip-list">
+            <li class="mb-3"><i class="bi bi-sun-fill text-warning me-2" aria-hidden="true"></i><strong>Cahaya cukup.</strong> Ambil foto di tempat terang tanpa bayangan pada teks.</li>
+            <li class="mb-3"><i class="bi bi-brightness-alt-high me-2" aria-hidden="true"></i><strong>Hindari silau.</strong> Geser sedikit kemasan agar pantulan tidak menutupi tulisan.</li>
+            <li class="mb-3"><i class="bi bi-list-ul me-2" aria-hidden="true"></i><strong>Sertakan komposisi.</strong> Foto daftar bahan dari awal sampai akhir.</li>
+            <li class="mb-0"><i class="bi bi-table me-2" aria-hidden="true"></i><strong>Sertakan tabel gizi.</strong> Pastikan angka per sajian terbaca dengan jelas.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card shadow-sm border-0">
+        <div class="card-body p-4">
+          <h2 class="h6 fw-bold mb-2">Maksimal 3 foto</h2>
+          <p class="small text-body-secondary mb-0">
+            Gunakan satu foto untuk komposisi, satu untuk nilai gizi, dan satu lagi untuk bagian depan kemasan
+            atau informasi alergen bila tersedia.
+          </p>
+        </div>
+      </div>
+
+      <div class="alert alert-warning mt-4 small" role="note">
+        <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>
+        {{ disclaimer }}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

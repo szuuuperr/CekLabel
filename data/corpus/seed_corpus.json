@@ -1,0 +1,77 @@
+{
+  "catatan": "KORPUS CONTOH UNTUK DEMO. Ringkasan edukasi ini BUKAN dokumen resmi. Sebelum produksi, ganti dengan teks dokumen Kemenkes/BPOM versi terbaru yang diunduh dari sumber resmi dan sertakan metadata nomor/tahun serta URL.",
+  "chunks": [
+    {
+      "chunk_id": "edukasi-gula-1",
+      "document_title": "Ringkasan Edukasi CekLabel: Konsumsi Gula (korpus contoh)",
+      "section": "Bagian 1 - Anjuran gula",
+      "page": 1,
+      "url": "https://www.kemenkes.go.id/",
+      "text": "Pedoman gizi seimbang menganjurkan pembatasan konsumsi gula tambahan. WHO menyarankan agar gula tambahan kurang dari 10 persen dari total energi harian, dan idealnya kurang dari 5 persen atau sekitar 25 gram per hari. Gula tambahan pada minuman kemasan sering berasal dari sukrosa, sirup fruktosa, glukosa, dan maltodekstrin."
+    },
+    {
+      "chunk_id": "edukasi-gula-2",
+      "document_title": "Ringkasan Edukasi CekLabel: Gula Tersembunyi (korpus contoh)",
+      "section": "Bagian 2 - Gula tersembunyi",
+      "page": 2,
+      "url": "https://www.kemenkes.go.id/",
+      "text": "Gula tersembunyi adalah gula yang ditambahkan pada produk makanan tetapi tidak selalu disebut sebagai gula. Nama lain gula tambahan meliputi sirup jagung fruktosa tinggi, dekstrosa, maltosa, gula invert, molase, madu, dan sari buah pekat. Membaca daftar komposisi membantu mengenali berbagai nama gula tersebut."
+    },
+    {
+      "chunk_id": "edukasi-garam-1",
+      "document_title": "Ringkasan Edukasi CekLabel: Garam dan Natrium (korpus contoh)",
+      "section": "Bagian 3 - Anjuran garam",
+      "page": 3,
+      "url": "https://www.kemenkes.go.id/",
+      "text": "Konsumsi garam atau natrium perlu dibatasi, terutama bagi orang dengan hipertensi. WHO menganjurkan asupan garam kurang dari 5 gram per hari, setara dengan kurang dari 2000 miligram natrium. Label informasi nilai gizi biasanya mencantumkan natrium dalam miligram per sajian."
+    },
+    {
+      "chunk_id": "edukasi-lemak-1",
+      "document_title": "Ringkasan Edukasi CekLabel: Lemak dan Minyak (korpus contoh)",
+      "section": "Bagian 4 - Lemak jenuh",
+      "page": 4,
+      "url": "https://www.kemenkes.go.id/",
+      "text": "Lemak jenuh dalam jumlah berlebih dapat meningkatkan risiko penyakit kardiovaskular. Konsumsi lemak total dan lemak jenuh sebaiknya dibatasi, dan diminimalisir pada produk camilan yang digoreng atau mengandung minyak kelapa sawit dalam jumlah besar."
+    },
+    {
+      "chunk_id": "edukasi-label-1",
+      "document_title": "Ringkasan Edukasi CekLabel: Label Pangan Olahan (korpus contoh)",
+      "section": "Bagian 5 - Informasi nilai gizi",
+      "page": 5,
+      "url": "https://www.bpom.go.id/",
+      "text": "Label pangan olahan wajib memuat nama produk, daftar komposisi, informasi nilai gizi, ukuran sajian, jumlah sajian per kemasan, serta nama dan alamat produsen. Informasi nilai gizi mencantumkan energi, protein, lemak, karbohidrat, dan gula per sajian; beberapa produk juga mencantumkan serat dan natrium."
+    },
+    {
+      "chunk_id": "edukasi-label-2",
+      "document_title": "Ringkasan Edukasi CekLabel: Label Pangan Olahan (korpus contoh)",
+      "section": "Bagian 6 - Pernyataan alergen",
+      "page": 6,
+      "url": "https://www.bpom.go.id/",
+      "text": "Pernyataan alergen pada label biasanya ditulis dengan kata 'mengandung' atau 'dapat mengandung' diikuti oleh nama bahan seperti susu, telur, kacang tanah, kedelai, gluten, ikan, atau wijen. Konsumen dengan alergi berat sebaiknya selalu memeriksa label fisik kemasan sebelum mengonsumsi produk."
+    },
+    {
+      "chunk_id": "edukasi-alergen-1",
+      "document_title": "Ringkasan Edukasi CekLabel: Alergen Makanan (korpus contoh)",
+      "section": "Bagian 7 - Alergen umum",
+      "page": 7,
+      "url": "https://www.kemenkes.go.id/",
+      "text": "Alergen makanan yang umum meliputi susu dan laktosa, telur, kacang tanah, kacang pohon, kedelai, gandum atau gluten, ikan, krustasea, dan wijen. Reaksi alergi dapat terjadi meskipun jumlah bahan sangat kecil, sehingga pernyataan 'dapat mengandung' juga perlu diperhatikan."
+    },
+    {
+      "chunk_id": "edukasi-bahan-1",
+      "document_title": "Ringkasan Edukasi CekLabel: Bahan Tambahan Pangan (korpus contoh)",
+      "section": "Bagian 8 - Pengawet dan pemanis",
+      "page": 8,
+      "url": "https://www.bpom.go.id/",
+      "text": "Bahan tambahan pangan seperti pengawet natrium benzoat, kalium sorbat, pemanis buatan aspartam, sukralosa, dan siklamat, serta pewarna tertentu digunakan sesuai batas yang ditetapkan oleh regulator. Keberadaannya pada label boleh diketahui konsumen agar dapat membuat pilihan yang sesuai dengan kebutuhan kesehatannya."
+    },
+    {
+      "chunk_id": "edukasi-anak-1",
+      "document_title": "Ringkasan Edukasi CekLabel: Jajanan Anak (korpus contoh)",
+      "section": "Bagian 9 - Memilih jajanan anak",
+      "page": 9,
+      "url": "https://www.kemenkes.go.id/",
+      "text": "Saat memilih jajanan untuk anak, perhatikan kandungan gula, garam, dan lemak per sajian. Minuman manis dan camilan ultra-proses sering memiliki kandungan gula tinggi serta gula tersembunyi. Pilih produk dengan ukuran sajian wajar dan kandungan serat atau protein yang lebih baik."
+    }
+  ]
+}

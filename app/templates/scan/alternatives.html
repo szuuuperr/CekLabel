@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title|default('Alternatif Produk') }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <nav aria-label="Breadcrumb" class="mb-4">
+    <ol class="breadcrumb small mb-0">
+      <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Beranda</a></li>
+      <li class="breadcrumb-item"><a href="{{ url_for('scan.history') }}">Riwayat</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Alternatif</li>
+    </ol>
+  </nav>
+
+  <header class="mb-4">
+    <h1 class="h2 fw-bold mb-1">Produk Alternatif</h1>
+    <p class="text-body-secondary mb-0">
+      {% if product %}
+        Pilihan lain yang mungkin lebih sesuai dibandingkan <strong>{{ product.name }}</strong>.
+      {% else %}
+        Pilihan lain yang mungkin lebih sesuai untuk kebutuhanmu.
+      {% endif %}
+    </p>
+  </header>
+
+  <div class="row g-3">
+    {% for alt in alternatives or [] %}
+      {% set alt_score = alt.score|default(none, true) %}
+      {% set alt_class = 'hindari' if alt_score is not none and alt_score < 40 else ('hati-hati' if alt_score is not none and alt_score < 70 else 'aman') %}
+      <div class="col-12 col-md-6 col-lg-4">
+        <div class="card h-100 border-0 shadow-sm alternative-card">
+          <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
+              <h2 class="h6 fw-bold mb-0">{{ alt.product_name|default('Produk alternatif', true) }}</h2>
+              {% if alt_score is not none %}
+                <span class="badge score-mini score-{{ alt_class }}">{{ alt_score }}/100</span>
+              {% endif %}
+            </div>
+            <p class="small text-body-secondary mb-3">
+              <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
+              {{ alt.reason|default('Pilihan dengan profil gizi yang lebih ringan.', true) }}
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+              <a class="btn btn-sm btn-outline-primary"
+                 href="{{ url_for('compare.compare', a=scan.id, b=alt.product_id if alt.product_id else scan.id) }}">
+                <i class="bi bi-columns-gap me-1" aria-hidden="true"></i>Bandingkan
+              </a>
+              <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('scan.result', id=scan.id) }}">
+                <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Kembali ke Hasil
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <div class="col-12">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body text-center py-5">
+            <i class="bi bi-search-heart fs-1 text-muted d-block mb-3" aria-hidden="true"></i>
+            <h2 class="h5 fw-bold">Belum ada alternatif yang tersedia</h2>
+            <p class="small text-body-secondary mb-3">
+              Saat ini kami belum menemukan produk pengganti yang cocok untuk scan ini.
+              Coba scan produk lain atau gunakan fitur perbandingan.
+            </p>
+            <div class="d-flex flex-wrap justify-content-center gap-2">
+              <a class="btn btn-primary" href="{{ url_for('scan.new') }}">Scan Produk Lain</a>
+              <a class="btn btn-outline-secondary" href="{{ url_for('compare.compare') }}">Bandingkan Produk</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="alert alert-warning small mt-4 mb-0" role="note">
+    <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>
+    {{ disclaimer }}
+  </div>
+</div>
+{% endblock %}

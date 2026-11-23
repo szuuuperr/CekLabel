@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title|default('Disclaimer & Syarat Penggunaan') }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <nav aria-label="Breadcrumb" class="mb-4">
+    <ol class="breadcrumb small mb-0">
+      <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Beranda</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Disclaimer</li>
+    </ol>
+  </nav>
+
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+      <header class="mb-4">
+        <h1 class="fw-bold display-6">Disclaimer & Syarat Penggunaan</h1>
+        <p class="text-body-secondary mb-0">Terakhir diperbarui: {{ current_year }}</p>
+      </header>
+
+      <div class="alert alert-danger border-danger subtle-disclaimer mb-5" role="alert">
+        <div class="d-flex">
+          <i class="bi bi-exclamation-octagon-fill fs-3 me-3 flex-shrink-0" aria-hidden="true"></i>
+          <div>
+            <h2 class="h5 fw-bold mb-2">Perhatian: CekLabel Bukan Layanan Medis</h2>
+            <p class="mb-0">{{ disclaimer }}</p>
+          </div>
+        </div>
+      </div>
+
+      <section class="mb-4" aria-labelledby="tidak-ganti-dokter">
+        <h2 class="h4 fw-bold mb-2" id="tidak-ganti-dokter">1. Tidak Menggantikan Nasihat Profesional</h2>
+        <p>
+          Hasil scan, skor, kategori, peringatan alergen, dan jawaban chatbot merupakan informasi edukatif.
+          Semua keputusan terkait diet, pengobatan, atau penanganan alergi sebaiknya dibicarakan dengan
+          dokter, ahli gizi, atau tenaga kesehatan lain yang kompeten.
+        </p>
+      </section>
+
+      <section class="mb-4" aria-labelledby="akurasi">
+        <h2 class="h4 fw-bold mb-2" id="akurasi">2. Akurasi Data dan Keterbatasan OCR</h2>
+        <p>
+          Teks label diambil menggunakan pengenalan karakter otomatis. Hasilnya dapat terpengaruh oleh
+          kualitas foto, pencahayaan, pantulan cahaya, ukuran huruf, atau perbedaan format kemasan.
+          Kamu tetap wajib memeriksa kemasan asli, terutama untuk alergen dan tanggal kedaluwarsa.
+        </p>
+      </section>
+
+      <section class="mb-4" aria-labelledby="skor-personal">
+        <h2 class="h4 fw-bold mb-2" id="skor-personal">3. Skor Bersifat Relatif</h2>
+        <p>
+          Skor 0–100 dihitung berdasarkan aturan dan profil yang kamu isi sendiri. Skor tersebut bukan
+          penilaian mutlak terhadap keamanan atau kualitas produk, dan tidak mempertimbangkan seluruh
+          kondisi kesehatan, dosis obat, atau kebutuhan gizi individu secara lengkap.
+        </p>
+      </section>
+
+      <section class="mb-4" aria-labelledby="sumber">
+        <h2 class="h4 fw-bold mb-2" id="sumber">4. Sumber Chatbot</h2>
+        <p>
+          Asisten CekLabel berusaha merujuk pada pedoman resmi yang tersedia. Kutipan ditampilkan agar
+          kamu dapat mengecek sumbernya. Peraturan dapat berubah, jadi selalu verifikasi informasi terbaru
+          pada situs regulator yang berwenang.
+        </p>
+      </section>
+
+      <section class="mb-4" aria-labelledby="penggunaan">
+        <h2 class="h4 fw-bold mb-2" id="penggunaan">5. Penggunaan yang Tidak Diperbolehkan</h2>
+        <p>
+          Jangan menggunakan CekLabel untuk mendiagnosis penyakit, menentukan dosis obat, menggantikan
+          label resmi produsen, atau membuat klaim kesehatan di luar konteks edukasi pribadi.
+        </p>
+      </section>
+
+      <section aria-labelledby="persetujuan">
+        <h2 class="h4 fw-bold mb-2" id="persetujuan">6. Persetujuan</h2>
+        <p class="mb-4">
+          Dengan menggunakan CekLabel, kamu menyetujui syarat penggunaan ini dan kebijakan privasi kami.
+          Jika kamu tidak setuju, silakan berhenti menggunakan layanan.
+        </p>
+        <a class="btn btn-primary" href="{{ url_for('main.privacy') }}">
+          <i class="bi bi-shield-lock me-2" aria-hidden="true"></i>Lihat Kebijakan Privasi
+        </a>
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title|default('Dashboard') }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <nav aria-label="Breadcrumb" class="mb-4">
+    <ol class="breadcrumb small mb-0">
+      <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Beranda</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Dashboard</li>
+    </ol>
+  </nav>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+      <h1 class="h2 fw-bold mb-1">Dashboard</h1>
+      <p class="text-body-secondary mb-0">Ringkasan scan dan visualisasi data makanan kemasan.</p>
+    </div>
+    <a class="btn btn-outline-primary" href="{{ url_for('dashboard.evaluation') }}">
+      <i class="bi bi-clipboard-data me-2" aria-hidden="true"></i>Metrik Evaluasi
+    </a>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-4 col-xl-2">
+      <div class="card stat-card border-0 shadow-sm h-100">
+        <div class="card-body p-3">
+          <p class="small text-muted mb-1">Total Scan</p>
+          <p class="h3 fw-bold mb-0">{{ stats.total_scans|default(0, true) }}</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-4 col-xl-2">
+      <div class="card stat-card border-0 shadow-sm h-100">
+        <div class="card-body p-3">
+          <p class="small text-muted mb-1">Produk Unik</p>
+          <p class="h3 fw-bold mb-0">{{ stats.total_products|default(0, true) }}</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-4 col-xl-2">
+      <div class="card stat-card stat-aman border-0 shadow-sm h-100">
+        <div class="card-body p-3">
+          <p class="small text-muted mb-1">Aman</p>
+          <p class="h3 fw-bold mb-0">{{ stats.aman|default(0, true) }}</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-4 col-xl-2">
+      <div class="card stat-card stat-hati border-0 shadow-sm h-100">
+        <div class="card-body p-3">
+          <p class="small text-muted mb-1">Hati-hati</p>
+          <p class="h3 fw-bold mb-0">{{ stats.hati_hati|default(0, true) }}</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-4 col-xl-2">
+      <div class="card stat-card stat-hindari border-0 shadow-sm h-100">
+        <div class="card-body p-3">
+          <p class="small text-muted mb-1">Dihindari</p>
+          <p class="h3 fw-bold mb-0">{{ stats.dihindari|default(0, true) }}</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-4 col-xl-2">
+      <div class="card border-0 h-100">
+        <div class="card-body p-3">
+          <a class="small fw-semibold" href="{{ url_for('scan.new') }}">
+            <i class="bi bi-plus-circle me-1" aria-hidden="true"></i>Tambah scan baru
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-12 col-xl-7">
+      <section class="card border-0 shadow-sm h-100">
+        <div class="card-body p-4">
+          <h2 class="h5 fw-bold mb-1">Peta Cluster Produk</h2>
+          <p class="small text-muted mb-3">Produk dengan profil sering dikelompokkan dalam ruang dua dimensi.</p>
+          <div id="umap-chart" style="height:420px" role="img" aria-label="Grafik pencar peta cluster produk">
+            <p class="chart-loading text-muted small text-center pt-5">Memuat grafik…</p>
+          </div>
+        </div>
+      </section>
+    </div>
+    <div class="col-12 col-xl-5">
+      <section class="card border-0 shadow-sm h-100">
+        <div class="card-body p-4">
+          <h2 class="h5 fw-bold mb-1">Distribusi Gula</h2>
+          <p class="small text-muted mb-3">Kandungan gula per sajian pada produk yang pernah kamu scan.</p>
+          <div id="sugar-chart" style="height:420px" role="img" aria-label="Histogram distribusi kadar gula">
+            <p class="chart-loading text-muted small text-center pt-5">Memuat grafik…</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-12 col-xl-6">
+      <section class="card border-0 shadow-sm h-100">
+        <div class="card-body p-4">
+          <h2 class="h5 fw-bold mb-1">Profil Nutrisi per Kategori</h2>
+          <p class="small text-muted mb-3">Perbandingan rata-rata kandungan gizi antar kategori produk.</p>
+          <div id="radar-chart" style="height:420px" role="img" aria-label="Grafik radar profil nutrisi per kategori">
+            <p class="chart-loading text-muted small text-center pt-5">Memuat grafik…</p>
+          </div>
+        </div>
+      </section>
+    </div>
+    <div class="col-12 col-xl-6">
+      <section class="card border-0 shadow-sm h-100">
+        <div class="card-body p-4">
+          <h2 class="h5 fw-bold mb-1">Tren Scan Harian</h2>
+          <p class="small text-muted mb-3">Jumlah scan kamu selama 30 hari terakhir.</p>
+          <div id="trend-chart" style="height:420px" role="img" aria-label="Grafik garis tren jumlah scan harian">
+            <p class="chart-loading text-muted small text-center pt-5">Memuat grafik…</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="alert alert-warning small mt-4 mb-0" role="note">
+    <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>
+    {{ disclaimer }}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    if (typeof window.plotChart !== 'function') {
+      return;
+    }
+    window.plotChart('umap-chart', '{{ url_for("dashboard.data_umap") }}');
+    window.plotChart('sugar-chart', '{{ url_for("dashboard.data_sugar_distribution") }}');
+    window.plotChart('radar-chart', '{{ url_for("dashboard.data_radar") }}');
+    window.plotChart('trend-chart', '{{ url_for("dashboard.data_scan_trend") }}');
+  });
+</script>
+{% endblock %}

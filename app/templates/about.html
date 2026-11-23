@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title|default('Tentang CekLabel') }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <nav aria-label="Breadcrumb" class="mb-4">
+    <ol class="breadcrumb small mb-0">
+      <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Beranda</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Tentang</li>
+    </ol>
+  </nav>
+
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+      <header class="mb-5">
+        <h1 class="fw-bold display-6">Tentang CekLabel</h1>
+        <p class="lead text-body-secondary">
+          CekLabel adalah alat edukasi berbasis web yang membantu orang membaca label makanan kemasan
+          dengan lebih percaya diri—terutama ketika daftar bahannya panjang dan angka gizinya membingungkan.
+        </p>
+      </header>
+
+      <section class="mb-5" aria-labelledby="misi">
+        <h2 class="h4 fw-bold mb-3" id="misi">Misi Kami</h2>
+        <p>
+          Informasi gizi seharusnya mudah diakses oleh siapa saja. Kami mengubah foto kemasan menjadi
+          ringkasan yang jelas: apa kandungan gula dan natriumnya, bahan apa yang perlu diwaspadai,
+          serta apakah ada alergen yang cocok dengan profil kesehatanmu.
+        </p>
+        <p class="mb-0">
+          CekLabel tidak menggantikan tenaga kesehatan. Kami hadir sebagai lapisan pemahaman pertama
+          agar kamu bisa mengajukan pertanyaan yang lebih tepat kepada dokter atau ahli gizi.
+        </p>
+      </section>
+
+      <section class="mb-5" aria-labelledby="cara-kerja-singkat">
+        <h2 class="h4 fw-bold mb-3" id="cara-kerja-singkat">Bagaimana Teknologinya Bekerja?</h2>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="card h-100 border-0 shadow-sm">
+              <div class="card-body">
+                <h3 class="h6 fw-bold"><i class="bi bi-camera me-2 text-primary" aria-hidden="true"></i>OCR & Ekstraksi</h3>
+                <p class="small text-body-secondary mb-0">Teks pada foto label dibaca otomatis, lalu diurai menjadi daftar bahan dan angka nilai gizi per sajian.</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card h-100 border-0 shadow-sm">
+              <div class="card-body">
+                <h3 class="h6 fw-bold"><i class="bi bi-diagram-3 me-2 text-primary" aria-hidden="true"></i>Kamus Bahan & Skor</h3>
+                <p class="small text-body-secondary mb-0">Bahan dikelompokkan (gula, pemanis, pengawet, alergen, dan lain-lain), lalu skor personal dihitung dari profilmu.</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card h-100 border-0 shadow-sm">
+              <div class="card-body">
+                <h3 class="h6 fw-bold"><i class="bi bi-chat-square-quote me-2 text-primary" aria-hidden="true"></i>Asisten Berbasis Sumber</h3>
+                <p class="small text-body-secondary mb-0">Fitur chat menjawab pertanyaan dengan merujuk pada pedoman resmi dan menampilkan kutipan sumbernya.</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card h-100 border-0 shadow-sm">
+              <div class="card-body">
+                <h3 class="h6 fw-bold"><i class="bi bi-bar-chart-line me-2 text-primary" aria-hidden="true"></i>Dashboard & Evaluasi</h3>
+                <p class="small text-body-secondary mb-0">Visualisasi membantu melihat pola konsumsi, sementara metrik evaluasi dipakai untuk menjaga kualitas tiap komponen.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="mb-5" aria-labelledby="prinsip">
+        <h2 class="h4 fw-bold mb-3" id="prinsip">Prinsip Kami</h2>
+        <ul class="list-group list-group-flush">
+          <li class="list-group-item px-0"><strong>Hati-hati, bukan pasti.</strong> Kami menggunakan bahasa yang tidak berlebihan dan mengakui keterbatasan data.</li>
+          <li class="list-group-item px-0"><strong>Privasi pengguna.</strong> Data profil kesehatan hanya dipakai untuk menghitung hasil scan-mu.</li>
+          <li class="list-group-item px-0"><strong>Transparan.</strong> Setiap skor disertai alasan sehingga kamu bisa memahami cara kerja penilaian.</li>
+          <li class="list-group-item px-0 border-0"><strong>Bermanfaat untuk edukasi.</strong> Tujuan utama kami adalah meningkatkan literasi label, bukan mengganti nasihat medis.</li>
+        </ul>
+      </section>
+
+      <div class="alert alert-danger" role="note">
+        <h2 class="h6 fw-bold mb-2"><i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>Disclaimer Medis</h2>
+        <p class="mb-0">{{ disclaimer }} Jangan menunda atau mengganti pemeriksaan medis hanya karena hasil dari CekLabel.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

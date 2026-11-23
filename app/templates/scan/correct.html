@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title|default('Koreksi Teks Scan') }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <nav aria-label="Breadcrumb" class="mb-4">
+    <ol class="breadcrumb small mb-0">
+      <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Beranda</a></li>
+      <li class="breadcrumb-item"><a href="{{ url_for('scan.history') }}">Riwayat</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Koreksi Teks</li>
+    </ol>
+  </nav>
+
+  <div class="row g-4">
+    <div class="col-12 col-lg-8">
+      <div class="card shadow-sm border-0">
+        <div class="card-body p-4 p-sm-5">
+          <h1 class="h3 fw-bold mb-1">Koreksi Hasil Pembacaan</h1>
+          <p class="text-body-secondary mb-4">
+            Periksa teks yang terbaca dari foto label. Perbaiki ejaan atau angka yang salah sebelum
+            diproses ulang agar hasil analisis lebih akurat.
+          </p>
+
+          {% if scan and scan.ocr_confidence is not none and scan.ocr_confidence < 0.7 %}
+            <div class="alert alert-warning" role="alert">
+              <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>
+              <strong>Keyakinan OCR rendah ({{ (scan.ocr_confidence * 100)|num(0) }}%).</strong>
+              Periksa teks di bawah dengan saksama, terutama nama bahan dan angka gizi.
+            </div>
+          {% endif %}
+
+          <form method="post" action="{{ url_for('scan.correct', id=scan.id if scan else 0) }}" novalidate>
+            {{ form.hidden_tag() }}
+
+            <div class="mb-4">
+              {{ form.ingredients_text.label(class="form-label fw-semibold") }}
+              {{ form.ingredients_text(class="form-control font-monospace" ~ (' is-invalid' if form.ingredients_text.errors else ''), rows="8") }}
+              {% for error in form.ingredients_text.errors %}
+                <div class="invalid-feedback d-block">{{ error }}</div>
+              {% endfor %}
+            </div>
+
+            <div class="mb-4">
+              {{ form.nutrition_text.label(class="form-label fw-semibold") }}
+              {{ form.nutrition_text(class="form-control font-monospace" ~ (' is-invalid' if form.nutrition_text.errors else ''), rows="8") }}
+              {% for error in form.nutrition_text.errors %}
+                <div class="invalid-feedback d-block">{{ error }}</div>
+              {% endfor %}
+            </div>
+
+            {{ form.scan_id(class="form-control", type="hidden") }}
+
+            <div class="d-flex flex-wrap gap-2">
+              {{ form.submit(class="btn btn-primary btn-lg") }}
+              {% if scan %}
+                <a class="btn btn-outline-secondary btn-lg" href="{{ url_for('scan.result', id=scan.id) }}">Kembali ke Hasil</a>
+              {% else %}
+                <a class="btn btn-outline-secondary btn-lg" href="{{ url_for('scan.history') }}">Kembali ke Riwayat</a>
+              {% endif %}
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-4">
+      <div class="card shadow-sm border-0">
+        <div class="card-body p-4">
+          <h2 class="h5 fw-bold mb-1">Foto Asli</h2>
+          <p class="small text-body-secondary mb-3">Gunakan gambar ini sebagai acuan saat mengoreksi teks.</p>
+          {% if images %}
+            <div class="row g-2">
+              {% for image in images %}
+                <div class="col-6">
+                  <a href="{{ url_for('scan.serve_image', image_id=image.id) }}" target="_blank" rel="noopener noreferrer">
+                    <img src="{{ url_for('scan.serve_image', image_id=image.id) }}"
+                         class="img-fluid rounded border scan-thumb"
+                         alt="Foto label {{ image.type|default('kemasan', true) }} #{{ image.id }}">
+                  </a>
+                  <p class="small text-muted text-center mt-1 mb-0">{{ image.type|default('kemasan', true) }}</p>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="small text-muted mb-0">Tidak ada foto yang tersimpan untuk scan ini.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="alert alert-info mt-4 small" role="note">
+        <i class="bi bi-info-circle-fill me-2" aria-hidden="true"></i>
+        Koreksi hanya mengubah teks yang dipakai untuk analisis. Foto asli tetap tersimpan pada riwayat scan-mu.
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

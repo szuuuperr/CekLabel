@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title|default('Profil Kesehatan') }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-12 col-lg-10 col-xl-9">
+      <header class="mb-4">
+        <h1 class="fw-bold h2 mb-1">Profil Kesehatan</h1>
+        <p class="text-body-secondary mb-0">
+          Isi informasi berikut agar peringatan alergen dan skor scan disesuaikan dengan kebutuhanmu.
+          Data ini hanya digunakan untuk menghitung hasil scan.
+        </p>
+      </header>
+
+      {% set prof = profile if profile is defined else none %}
+      {% if form.allergens is defined and form.allergens.data %}
+        {% set selected_allergens = form.allergens.data %}
+      {% elif prof and prof.allergens is defined and prof.allergens %}
+        {% set selected_allergens = prof.allergens %}
+      {% else %}
+        {% set selected_allergens = [] %}
+      {% endif %}
+
+      {% if form.conditions is defined and form.conditions.data %}
+        {% set selected_conditions = form.conditions.data %}
+      {% elif prof and prof.conditions is defined and prof.conditions %}
+        {% set selected_conditions = prof.conditions %}
+      {% else %}
+        {% set selected_conditions = [] %}
+      {% endif %}
+
+      <form method="post" action="{{ url_for('profile.edit') }}" novalidate>
+        {{ form.hidden_tag() }}
+
+        <div class="card shadow-sm border-0 mb-4">
+          <div class="card-body p-4">
+            <h2 class="h5 fw-bold mb-1"><i class="bi bi-exclamation-triangle-fill text-warning me-2" aria-hidden="true"></i>Alergen Makanan</h2>
+            <p class="small text-body-secondary mb-3">Pilih semua alergen yang perlu dihindari. Kamu bisa memilih lebih dari satu.</p>
+            <div class="row g-2">
+              {% set allergen_options = [
+                  ('kacang', 'Kacang'), ('susu', 'Susu'), ('telur', 'Telur'),
+                  ('gluten', 'Gluten'), ('kedelai', 'Kedelai'), ('ikan', 'Ikan'),
+                  ('lainnya', 'Lainnya')
+              ] %}
+              {% for value, label in allergen_options %}
+                <div class="col-6 col-md-4">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="allergens" value="{{ value }}"
+                           id="allergen-{{ value }}"{% if value in selected_allergens %} checked{% endif %}>
+                    <label class="form-check-label" for="allergen-{{ value }}">{{ label }}</label>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+            {% if form.allergens is defined and form.allergens.errors %}
+              {% for error in form.allergens.errors %}
+                <div class="invalid-feedback d-block">{{ error }}</div>
+              {% endfor %}
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="card shadow-sm border-0 mb-4">
+          <div class="card-body p-4">
+            <h2 class="h5 fw-bold mb-1"><i class="bi bi-heart-pulse-fill text-danger me-2" aria-hidden="true"></i>Kondisi Khusus</h2>
+            <p class="small text-body-secondary mb-3">Kondisi ini memengaruhi cara skor gula dan natrium dihitung.</p>
+            <div class="row g-2">
+              {% set condition_options = [
+                  ('diabetes', 'Diabetes'), ('prediabetes', 'Prediabetes'),
+                  ('hipertensi', 'Hipertensi'), ('anak', 'Makan untuk anak')
+              ] %}
+              {% for value, label in condition_options %}
+                <div class="col-6 col-md-3">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="conditions" value="{{ value }}"
+                           id="condition-{{ value }}"{% if value in selected_conditions %} checked{% endif %}>
+                    <label class="form-check-label" for="condition-{{ value }}">{{ label }}</label>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+            {% if form.conditions is defined and form.conditions.errors %}
+              {% for error in form.conditions.errors %}
+                <div class="invalid-feedback d-block">{{ error }}</div>
+              {% endfor %}
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="card shadow-sm border-0 mb-4">
+          <div class="card-body p-4">
+            <h2 class="h5 fw-bold mb-3"><i class="bi bi-sliders2 me-2" aria-hidden="true"></i>Batas Harian & Catatan</h2>
+            <div class="row g-3">
+              <div class="col-12 col-md-6">
+                {% if form.daily_sugar_limit_g is defined %}
+                  {{ form.daily_sugar_limit_g.label(class="form-label") }}
+                  {{ form.daily_sugar_limit_g(class="form-control" ~ (' is-invalid' if form.daily_sugar_limit_g.errors else ''), type="number", step="0.1", min="0") }}
+                  {% for error in form.daily_sugar_limit_g.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                {% else %}
+                  <label class="form-label" for="daily_sugar_limit_g">Batas gula harian (gram)</label>
+                  <input class="form-control" type="number" step="0.1" min="0" id="daily_sugar_limit_g"
+                         name="daily_sugar_limit_g" value="{{ prof.daily_sugar_limit_g|default(50, true) if prof else 50 }}">
+                {% endif %}
+                <div class="form-text">Rekomendasi umum: maksimal 50 g per hari untuk orang dewasa.</div>
+              </div>
+
+              <div class="col-12 col-md-6">
+                {% if form.daily_sodium_limit_mg is defined %}
+                  {{ form.daily_sodium_limit_mg.label(class="form-label") }}
+                  {{ form.daily_sodium_limit_mg(class="form-control" ~ (' is-invalid' if form.daily_sodium_limit_mg.errors else ''), type="number", step="1", min="0") }}
+                  {% for error in form.daily_sodium_limit_mg.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                {% else %}
+                  <label class="form-label" for="daily_sodium_limit_mg">Batas natrium harian (mg)</label>
+                  <input class="form-control" type="number" step="1" min="0" id="daily_sodium_limit_mg"
+                         name="daily_sodium_limit_mg" value="{{ prof.daily_sodium_limit_mg|default(2000, true) if prof else 2000 }}">
+                {% endif %}
+                <div class="form-text">Rekomendasi umum: maksimal 2000 mg natrium per hari.</div>
+              </div>
+
+              <div class="col-12 col-md-6">
+                {% if form.child_age_years is defined %}
+                  {{ form.child_age_years.label(class="form-label") }}
+                  {{ form.child_age_years(class="form-control" ~ (' is-invalid' if form.child_age_years.errors else ''), type="number", step="1", min="0", max="18") }}
+                  {% for error in form.child_age_years.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                {% else %}
+                  <label class="form-label" for="child_age_years">Usia anak (tahun, opsional)</label>
+                  <input class="form-control" type="number" step="1" min="0" max="18" id="child_age_years"
+                         name="child_age_years" value="{{ prof.child_age_years|default('', true) if prof else '' }}">
+                {% endif %}
+                <div class="form-text">Isi bila produk terutama dikonsumsi oleh anak.</div>
+              </div>
+
+              <div class="col-12">
+                {% if form.notes is defined %}
+                  {{ form.notes.label(class="form-label") }}
+                  {{ form.notes(class="form-control" ~ (' is-invalid' if form.notes.errors else ''), rows="4") }}
+                  {% for error in form.notes.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+                {% else %}
+                  <label class="form-label" for="notes">Catatan tambahan (opsional)</label>
+                  <textarea class="form-control" rows="4" id="notes" name="notes">{{ prof.notes|default('', true) if prof else '' }}</textarea>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+          {% if form.submit is defined %}
+            {{ form.submit(class="btn btn-primary btn-lg") }}
+          {% else %}
+            <button type="submit" class="btn btn-primary btn-lg">Simpan Profil</button>
+          {% endif %}
+          <a class="btn btn-outline-secondary btn-lg" href="{{ url_for('dashboard.index') }}">Batal</a>
+        </div>
+      </form>
+
+      {% if prof %}
+        <div class="alert alert-light border mt-4" role="note">
+          <h2 class="h6 fw-bold mb-2">Profil tersimpan saat ini</h2>
+          <p class="small mb-1">
+            <strong>Alergen:</strong>
+            {% if prof.allergens is defined and prof.allergens %}
+              {{ prof.allergens|join(', ') }}
+            {% else %}Belum diisi{% endif %}
+          </p>
+          <p class="small mb-1">
+            <strong>Kondisi:</strong>
+            {% if prof.conditions is defined and prof.conditions %}
+              {{ prof.conditions|join(', ') }}
+            {% else %}Belum diisi{% endif %}
+          </p>
+          <p class="small mb-1">
+            <strong>Batas harian:</strong>
+            {{ prof.daily_sugar_limit_g|default(50, true) }} g gula / {{ prof.daily_sodium_limit_mg|default(2000, true) }} mg natrium
+          </p>
+          {% if prof.updated_at is defined and prof.updated_at %}
+            <p class="small mb-0 text-muted">Diperbarui: {{ prof.updated_at|datetime_id }}</p>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      <p class="small text-muted mt-4">{{ disclaimer }}</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

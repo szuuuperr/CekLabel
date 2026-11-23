@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title|default('Kebijakan Privasi') }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <nav aria-label="Breadcrumb" class="mb-4">
+    <ol class="breadcrumb small mb-0">
+      <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Beranda</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Privasi</li>
+    </ol>
+  </nav>
+
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+      <header class="mb-4">
+        <h1 class="fw-bold display-6">Kebijakan Privasi</h1>
+        <p class="text-body-secondary mb-0">Terakhir diperbarui: {{ current_year }}</p>
+      </header>
+
+      <div class="alert alert-info" role="note">
+        <i class="bi bi-shield-check me-2" aria-hidden="true"></i>
+        Kami hanya mengumpulkan data yang dibutuhkan agar fitur scan, riwayat, dan profil kesehatan berfungsi.
+      </div>
+
+      <section class="mb-4" aria-labelledby="data-dikumpulkan">
+        <h2 class="h4 fw-bold mb-2" id="data-dikumpulkan">1. Data yang Kami Kumpulkan</h2>
+        <ul>
+          <li><strong>Data akun:</strong> nama tampilan dan alamat email (atau data sementara untuk akun tamu).</li>
+          <li><strong>Profil kesehatan:</strong> alergen, kondisi khusus, batas harian gula dan natrium, usia anak, serta catatan opsional.</li>
+          <li><strong>Data scan:</strong> foto label yang kamu unggah, teks hasil OCR, hasil penilaian, dan feedback yang kamu kirim.</li>
+          <li><strong>Data percakapan:</strong> pertanyaan dan jawaban pada fitur chat beserta kutipan sumbernya.</li>
+        </ul>
+      </section>
+
+      <section class="mb-4" aria-labelledby="penggunaan-data">
+        <h2 class="h4 fw-bold mb-2" id="penggunaan-data">2. Bagaimana Data Dipakai</h2>
+        <p>
+          Data profil kesehatan dipakai untuk menyesuaikan peringatan alergen dan skor. Foto dan teks scan
+          dipakai untuk menghasilkan hasil analisis serta riwayat yang bisa kamu lihat kembali. Percakapan
+          chat dipakai untuk menampilkan riwayat dan meningkatkan kualitas jawaban.
+        </p>
+        <p class="mb-0">Kami tidak menjual data pribadi kepada pihak ketiga.</p>
+      </section>
+
+      <section class="mb-4" aria-labelledby="penyimpanan">
+        <h2 class="h4 fw-bold mb-2" id="penyimpanan">3. Penyimpanan dan Keamanan</h2>
+        <p>
+          Foto label disimpan di penyimpanan privat aplikasi dan hanya dapat diakses melalui tautan
+          yang memeriksa kepemilikan akun. Akun tamu dihapus saat kamu keluar. Kami menerapkan pembatasan
+          akses dan header keamanan, namun tidak ada sistem yang sepenuhnya bebas risiko.
+        </p>
+      </section>
+
+      <section class="mb-4" aria-labelledby="pihak-ketiga">
+        <h2 class="h4 fw-bold mb-2" id="pihak-ketiga">4. Pihak Ketiga</h2>
+        <p>
+          Tampilan antarmuka memuat aset dari penyedia CDN publik (Bootstrap, Bootstrap Icons, dan Plotly)
+          serta dapat memuat model pembelajaran mesin untuk keperluan analisis. Permintaan ke penyedia
+         Permintaan tersebut mengikuti kebijakan privasi masing-masing penyedia.
+        </p>
+      </section>
+
+      <section class="mb-4" aria-labelledby="hak-anda">
+        <h2 class="h4 fw-bold mb-2" id="hak-anda">5. Hak Kamu</h2>
+        <p>
+          Kamu dapat memperbarui profil melalui halaman <a href="{{ url_for('profile.edit') }}">Profil</a>,
+          menghapus scan melalui tombol Hapus Scan pada halaman hasil, dan keluar dari akun untuk mengakhiri sesi.
+          Untuk permintaan penghapusan data lebih lanjut, hubungi pengelola aplikasi.
+        </p>
+      </section>
+
+      <section aria-labelledby="anak">
+        <h2 class="h4 fw-bold mb-2" id="anak">6. Anak-Anak</h2>
+        <p class="mb-4">
+          CekLabel tidak ditujukan untuk pengguna di bawah usia 13 tahun tanpa pendampingan orang tua
+          atau wali. Data usia anak hanya dipakai jika kamu mengisinya sendiri pada profil kesehatan.
+        </p>
+        <div class="alert alert-warning mb-0" role="note">
+          <i class="bi bi-exclamation-triangle-fill me-2" aria-hidden="true"></i>
+          {{ disclaimer }}
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}

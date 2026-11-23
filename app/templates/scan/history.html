@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title|default('Riwayat Scan') }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <nav aria-label="Breadcrumb" class="mb-4">
+    <ol class="breadcrumb small mb-0">
+      <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">Beranda</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Riwayat</li>
+    </ol>
+  </nav>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+      <h1 class="h2 fw-bold mb-1">Riwayat Scan</h1>
+      <p class="text-body-secondary mb-0">Semua label yang pernah kamu periksa, tersimpan di satu tempat.</p>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('scan.new') }}">
+      <i class="bi bi-plus-lg me-2" aria-hidden="true"></i>Scan Baru
+    </a>
+  </div>
+
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-3 p-sm-4">
+      <form method="get" action="{{ url_for('scan.history') }}" class="row g-2 align-items-end" role="search">
+        <div class="col-12 col-md-5">
+          <label class="form-label small fw-semibold" for="filter-q">Cari produk</label>
+          <input type="search" class="form-control" id="filter-q" name="q"
+                 value="{{ request.args.get('q', '') }}" placeholder="Nama produk atau merek">
+        </div>
+        <div class="col-6 col-md-3">
+          {{ form.category.label(class="form-label small fw-semibold") }}
+          {{ form.category(class="form-select") }}
+        </div>
+        <div class="col-6 col-md-2">
+          {{ form.date_range.label(class="form-label small fw-semibold") }}
+          {{ form.date_range(class="form-select") }}
+        </div>
+        <div class="col-12 col-md-2">
+          {{ form.submit(class="btn btn-primary w-100") }}
+        </div>
+      </form>
+    </div>
+  </div>
+
+  {% set scan_items = scans or [] %}
+  {% set status_colors = {
+      'queued': 'secondary', 'processing': 'info', 'needs_review': 'warning',
+      'done': 'success', 'completed': 'success', 'failed': 'danger'
+  } %}
+
+  <div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+      {% if scan_items %}
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <caption class="visually-hidden">Daftar riwayat scan label makanan</caption>
+            <thead class="table-light">
+              <tr>
+                <th scope="col">Produk</th>
+                <th scope="col">Status</th>
+                <th scope="col">Skor</th>
+                <th scope="col">Kategori</th>
+                <th scope="col">Tanggal</th>
+                <th scope="col" class="text-end">Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for scan in scan_items %}
+                {% set result = scan.result if scan.result is defined else none %}
+                {% set status = scan.status or '-' %}
+                <tr>
+                  <td>
+                    <strong class="d-block">{{ scan.product.name if scan.product else 'Produk belum dikenali' }}</strong>
+                    <small class="text-muted">Scan #{{ scan.id }}</small>
+                  </td>
+                  <td>
+                    <span class="badge text-bg-{{ status_colors.get(status, 'secondary') }}">
+                      {{ status|replace('_', ' ')|title }}
+                    </span>
+                    {% if scan.progress is defined and scan.status in ['queued', 'processing'] %}
+                      <div class="progress mt-1" style="height: 4px;" aria-label="Progres scan">
+                        <div class="progress-bar" role="progressbar" style="width: {{ scan.progress or 0 }}%"
+                             aria-valuenow="{{ scan.progress or 0 }}" aria-valuemin="0" aria-valuemax="100"></div>
+                      </div>
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% if result and result.score is not none %}
+                      <span class="badge score-mini score-{{ 'hindari' if 'dihindari' in (result.category or '')|lower else ('hati-hati' if 'hati' in (result.category or '')|lower else 'aman') }}">
+                        {{ result.score }}/100
+                      </span>
+                    {% else %}-{% endif %}
+                  </td>
+                  <td>{{ result.category if result and result.category else '-' }}</td>
+                  <td class="small text-muted">{{ scan.created_at|datetime_id }}</td>
+                  <td class="text-end">
+                    <a class="btn btn-sm btn-outline-primary" href="{{ url_for('scan.result', id=scan.id) }}">Lihat</a>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="text-center py-5 px-3">
+          <i class="bi bi-inbox fs-1 text-muted d-block mb-3" aria-hidden="true"></i>
+          <h2 class="h5 fw-bold">Belum ada scan yang cocok</h2>
+          <p class="text-body-secondary small mb-3">
+            Coba ubah filter atau mulai scan pertama kamu sekarang.
+          </p>
+          <a class="btn btn-primary" href="{{ url_for('scan.new') }}">Mulai Scan</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if pagination is defined and pagination and pagination.pages > 1 %}
+    <nav class="mt-4" aria-label="Navigasi halaman riwayat">
+      <ul class="pagination justify-content-center mb-0">
+        <li class="page-item{% if not pagination.has_prev %} disabled{% endif %}">
+          <a class="page-link" href="{{ url_for('scan.history', page=pagination.prev_num, q=request.args.get('q', '')) }}">Sebelumnya</a>
+        </li>
+        {% for page_num in pagination.iter_pages() %}
+          {% if page_num %}
+            <li class="page-item{% if page_num == pagination.page %} active{% endif %}">
+              <a class="page-link" href="{{ url_for('scan.history', page=page_num, q=request.args.get('q', '')) }}">{{ page_num }}</a>
+            </li>
+          {% else %}
+            <li class="page-item disabled"><span class="page-link">&hellip;</span></li>
+          {% endif %}
+        {% endfor %}
+        <li class="page-item{% if not pagination.has_next %} disabled{% endif %}">
+          <a class="page-link" href="{{ url_for('scan.history', page=pagination.next_num, q=request.args.get('q', '')) }}">Berikutnya</a>
+        </li>
+      </ul>
+    </nav>
+  {% endif %}
+</div>
+{% endblock %}
