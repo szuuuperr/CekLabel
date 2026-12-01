@@ -27,10 +27,10 @@ from .models import Product
 
 logger = logging.getLogger(__name__)
 
-OFF_SEARCH_URL = "https://world.openfoodfacts.org/api/v2/search"
+OFF_SEARCH_URL = "https://world.openfoodfacts.net/api/v2/search"
 OFF_SEARCH_FALLBACK_URLS = [
-    "https://world.openfoodfacts.org/api/v2/search",
     "https://world.openfoodfacts.net/api/v2/search",
+    "https://world.openfoodfacts.org/api/v2/search",
 ]
 DEFAULT_DB = Path("instance/ceklabel_auto.sqlite3")
 USER_AGENT = "CekLabelAuto/1.0 (+educational project)"
@@ -172,7 +172,7 @@ def _normalize_product_row(row: dict[str, Any], *, source: str, default_url: str
 
 
 def fetch_open_food_facts(query: str = "", page_size: int = 20, page: int = 1) -> list[Product]:
-    """Fetch products from Open Food Facts search API, with staging fallback."""
+    """Fetch products from Open Food Facts search API (.net primary, .org fallback)."""
     params = {
         "search_terms": query,
         "page_size": max(1, min(page_size, 100)),
