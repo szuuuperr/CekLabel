@@ -17,10 +17,15 @@ coverage.xml
 
 # Runtime data
 instance/*.sqlite3
+instance/*.sqlite3-journal
+instance/*.sqlite3-wal
 instance/*.db
 instance/uploads/
 uploads/
 logs/
+
+# TLS certificates (opt-in compose override)
+docker/nginx/certs/
 
 # Editors / OS
 .idea/

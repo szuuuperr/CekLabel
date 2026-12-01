@@ -22,21 +22,6 @@ Dokumen ini menjelaskan fitur **CekLabel Auto** sebagai mesin otomasi/scripting.
 
 ```text
 core/
-  models.py
-  parser.py
-  rules.py          # @rule decorator + rule bawaan
-  scraper.py        # OFF API + optional store source + robots.txt + SQLite
-  report.py         # headline + ringkasan harian
-bot/
-  telegram_bot.py   # /cek /profil /laporan + job harian opsional
-cli.py
-scripts/run_daily_pipeline.py
-```
-
-## Struktur
-
-```text
-core/
   __init__.py
   models.py         # dataclass Product, RuleHit, ScanReport
   parser.py         # normalisasi & parsing komposisi, deteksi entitas
