@@ -20,12 +20,18 @@ from __future__ import annotations
 import logging
 import os
 from datetime import time as dt_time
+from pathlib import Path
 from typing import Any
+
+from dotenv import load_dotenv
 
 from core.models import Product
 from core.report import build_daily_report, format_daily_report_headline, format_daily_report_text
 from core.rules import evaluate
 from core.scraper import DEFAULT_DB
+
+ROOT = Path(__file__).resolve().parents[1]
+load_dotenv(ROOT / ".env")
 
 logger = logging.getLogger(__name__)
 
