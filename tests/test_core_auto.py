@@ -2,7 +2,7 @@ from pathlib import Path
 
 from core.parser import parse_ingredients
 from core.report import build_daily_report
-from core.scraper import ensure_db, load_products, upsert_products
+from core.scraper import ensure_db, get_database_stats, load_products, upsert_products
 from core.models import Product
 
 
@@ -45,3 +45,13 @@ def test_daily_report(tmp_path: Path):
     assert summary["total_products"] == 2
     assert summary["headline"]
     assert len(summary["top_products"]) == 2
+
+
+def test_database_stats(tmp_path: Path):
+    """Statistik DB harus menampilkan total produk dan last_run."""
+    db = tmp_path / "auto.db"
+    ensure_db(db)
+    upsert_products(db, [Product(source="openfoodfacts", barcode="1", name="A", ingredients_text="gula")])
+    stats = get_database_stats(db)
+    assert stats["total_products"] == 1
+    assert "last_run" in stats

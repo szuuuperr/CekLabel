@@ -315,7 +315,7 @@ def scrape_open_food_facts(
 
 
 def load_products(db_path: str | Path = DEFAULT_DB, limit: int = 50) -> list[Product]:
-    """Ambil produk terbaru dari SQLite untuk dicek rule / dibuat laporan."""
+    """Ambil produk terbaru dari SQLite."""
     ensure_db(db_path)
     with sqlite3.connect(db_path) as conn:
         rows = conn.execute(
@@ -345,3 +345,40 @@ def load_products(db_path: str | Path = DEFAULT_DB, limit: int = 50) -> list[Pro
             )
         )
     return products
+
+
+def get_database_stats(db_path: str | Path = DEFAULT_DB) -> dict[str, Any]:
+    """Ambil statistik database untuk ditampilkan di bot/CLI.
+
+    Mengembalikan total produk dan info scrape run terakhir.
+    """
+    ensure_db(db_path)
+    with sqlite3.connect(db_path) as conn:
+        total_products = conn.execute("SELECT COUNT(*) FROM products").fetchone()[0]
+
+        last_run_row = conn.execute(
+            """
+            SELECT started_at, source, query, fetched, inserted, updated, status, error
+            FROM scrape_runs
+            ORDER BY id DESC
+            LIMIT 1
+            """
+        ).fetchone()
+
+    last_run = None
+    if last_run_row:
+        last_run = {
+            "started_at": last_run_row[0],
+            "source": last_run_row[1],
+            "query": last_run_row[2],
+            "fetched": last_run_row[3],
+            "inserted": last_run_row[4],
+            "updated": last_run_row[5],
+            "status": last_run_row[6],
+            "error": last_run_row[7],
+        }
+
+    return {
+        "total_products": int(total_products or 0),
+        "last_run": last_run,
+    }

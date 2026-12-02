@@ -1,93 +1,203 @@
 """Bot Telegram untuk CekLabel Auto.
 
-Fokus bot ini sederhana:
-- /start  : bantuan singkat
-- /cari   : cari produk dari Open Food Facts dan simpan ke SQLite
-- /laporan: kirim ringkasan produk terbaru dari SQLite
-
-Rekomendasi penggunaan:
-- Pakai bot ini untuk trigger cepat (cari data + lihat laporan).
-- Untuk penjadwalan harian yang lebih andal, pakai Task Scheduler/Cron
-  menjalankan `scripts/run_daily_pipeline.py`.
+Fungsi utama bot ini: trigger scraping manual dari Open Food Facts.
+Command:
+/start   - bantuan
+/scrape  - scrape keyword lalu simpan ke SQLite
+/status  - cek statistik DB dan hasil scrape terakhir
+/terbaru - lihat produk terbaru dari SQLite
 """
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import os
 from pathlib import Path
 
 from dotenv import load_dotenv
 
-from core.report import build_daily_report, format_daily_report_text
-from core.scraper import DEFAULT_DB, scrape_open_food_facts
+from core.scraper import DEFAULT_DB, get_database_stats, load_products, scrape_open_food_facts
 
-# Muat .env dari root project agar token terbaca saat `python -m bot.telegram_bot`.
+# Muat .env dari root project agar token terbaca saat menjalankan module langsung.
 ROOT = Path(__file__).resolve().parents[1]
 load_dotenv(ROOT / ".env")
 
 logger = logging.getLogger(__name__)
 
+# Batas aman agar command Telegram tidak membebani API/DB.
+MAX_PAGE_SIZE = 20
+DEFAULT_PAGE_SIZE = 10
+
 
 def _db_path() -> str:
-    """Ambil path DB dari env, atau pakai default."""
+    """Ambil path database SQLite dari env, atau pakai default."""
     return os.getenv("CEKLABEL_AUTO_DB", str(DEFAULT_DB))
 
 
-def _parse_arg(text: str) -> str:
-    """Ambil argumen setelah command, mis. '/cari snack' -> 'snack'."""
-    parts = (text or "").split(maxsplit=1)
-    return parts[1].strip() if len(parts) > 1 else ""
+def _parse_args(text: str) -> list[str]:
+    """Pecah argumen command: '/scrape snack 5' -> ['snack', '5']."""
+    parts = (text or "").strip().split()
+    return parts[1:] if len(parts) > 1 else []
+
+
+def _is_authorized_chat(update) -> bool:
+    """Batasi akses bot jika TELEGRAM_CHAT_ID diset.
+
+    Jika env tidak diset, bot tetap bisa dipakai (mode lokal/pribadi).
+    """
+    allowed_chat_id = os.getenv("TELEGRAM_CHAT_ID", "").strip()
+    if not allowed_chat_id:
+        return True
+    chat = getattr(update, "effective_chat", None)
+    return str(getattr(chat, "id", "")) == allowed_chat_id
+
+
+async def _reject_if_unauthorized(update) -> bool:
+    """Kirim pesan tolak jika chat tidak diizinkan. Return True jika ditolak."""
+    if _is_authorized_chat(update):
+        return False
+    await update.message.reply_text("Chat ini tidak diizinkan menggunakan bot ini.")
+    return True
 
 
 async def start(update, context) -> None:
-    """Kirim pesan bantuan daftar command bot."""
+    """Tampilkan bantuan penggunaan bot."""
+    if await _reject_if_unauthorized(update):
+        return
+
     msg = (
-        "CekLabel Auto Bot\n\n"
+        "CekLabel Auto Bot (Scraping Manual)\n\n"
         "Perintah:\n"
-        "/cari <keyword> - cari produk di Open Food Facts dan simpan ke SQLite\n"
-        "/laporan - lihat ringkasan produk terbaru\n\n"
+        "/scrape <keyword> [page_size] - ambil produk dari Open Food Facts dan simpan ke SQLite\n"
+        "/status - lihat total produk dan hasil scrape terakhir\n"
+        "/terbaru [n] - lihat n produk terbaru dari SQLite\n\n"
         "Contoh:\n"
-        "/cari snack\n"
-        "/cari biscuit"
+        "/scrape snack\n"
+        "/scrape biscuit 15\n"
+        "/terbaru 5"
     )
     await update.message.reply_text(msg)
 
 
-async def cari(update, context) -> None:
-    """Cari produk berdasarkan keyword lalu simpan ke SQLite."""
-    query = _parse_arg(update.message.text)
-    if not query:
-        await update.message.reply_text("Format: /cari <keyword>. Contoh: /cari snack")
+async def scrape(update, context) -> None:
+    """Jalankan scraping manual berdasarkan keyword dari user."""
+    if await _reject_if_unauthorized(update):
         return
 
-    await update.message.reply_text(f"Mencari produk '{query}' di Open Food Facts...")
+    args = _parse_args(update.message.text)
+    query = args[0].strip() if args else "snack"
+
+    page_size = DEFAULT_PAGE_SIZE
+    if len(args) > 1:
+        try:
+            page_size = int(args[1])
+        except ValueError:
+            await update.message.reply_text("page_size harus angka. Contoh: /scrape snack 10")
+            return
+    page_size = max(1, min(page_size, MAX_PAGE_SIZE))
+
+    await update.message.reply_text(
+        f"Mulai scraping '{query}' (page_size={page_size})...\n"
+        "Mohon tunggu, saya ambil data dari Open Food Facts."
+    )
+
     try:
-        result = scrape_open_food_facts(_db_path(), query=query, page_size=10, page=1)
+        # Jalankan fungsi sync di thread agar event loop bot tidak terblokir.
+        result = await asyncio.to_thread(
+            scrape_open_food_facts,
+            _db_path(),
+            query=query,
+            page_size=page_size,
+            page=1,
+        )
         await update.message.reply_text(
-            f"Selesai. fetched={result.get('fetched', 0)}, "
-            f"inserted={result.get('inserted', 0)}, updated={result.get('updated', 0)}"
+            "Scraping selesai.\n"
+            f"Keyword: {result.get('query')}\n"
+            f"Fetched: {result.get('fetched', 0)}\n"
+            f"Inserted: {result.get('inserted', 0)}\n"
+            f"Updated: {result.get('updated', 0)}"
         )
     except Exception as exc:
-        logger.exception("Gagal scrape dari bot")
-        await update.message.reply_text(f"Gagal mengambil data: {exc}")
+        logger.exception("Gagal scraping dari bot Telegram")
+        await update.message.reply_text(
+            "Gagal scraping. Coba lagi beberapa menit lagi.\n"
+            f"Detail: {exc}"
+        )
 
 
-async def laporan(update, context) -> None:
-    """Kirim laporan harian ringkas dari database lokal."""
+async def status(update, context) -> None:
+    """Tampilkan statistik database dan hasil scrape run terakhir."""
+    if await _reject_if_unauthorized(update):
+        return
+
     try:
-        summary = build_daily_report(_db_path(), limit=20)
-        text = format_daily_report_text(summary)
+        stats = await asyncio.to_thread(get_database_stats, _db_path())
     except Exception as exc:
-        logger.exception("Gagal membuat laporan")
-        text = f"Gagal membuat laporan: {exc}"
-    await update.message.reply_text(text[:4000])
+        logger.exception("Gagal ambil status DB")
+        await update.message.reply_text(f"Gagal membaca status database: {exc}")
+        return
+
+    lines = ["Status CekLabel Auto", f"Total produk di DB: {stats.get('total_products', 0)}"]
+    last_run = stats.get("last_run")
+    if last_run:
+        lines.extend(
+            [
+                "",
+                "Scrape terakhir:",
+                f"- Waktu: {last_run.get('started_at', '-')}",
+                f"- Query: {last_run.get('query', '-')}",
+                f"- Status: {last_run.get('status', '-')}",
+                f"- Fetched: {last_run.get('fetched', 0)}",
+                f"- Inserted: {last_run.get('inserted', 0)}",
+                f"- Updated: {last_run.get('updated', 0)}",
+            ]
+        )
+        if last_run.get("error"):
+            lines.append(f"- Error: {last_run.get('error')}")
+    else:
+        lines.append("\nBelum ada riwayat scrape.")
+
+    await update.message.reply_text("\n".join(lines)[:4000])
+
+
+async def terbaru(update, context) -> None:
+    """Tampilkan produk terbaru dari SQLite."""
+    if await _reject_if_unauthorized(update):
+        return
+
+    args = _parse_args(update.message.text)
+    limit = 5
+    if args:
+        try:
+            limit = int(args[0])
+        except ValueError:
+            await update.message.reply_text("Format: /terbaru [n]. Contoh: /terbaru 5")
+            return
+    limit = max(1, min(limit, 20))
+
+    try:
+        products = await asyncio.to_thread(load_products, _db_path(), limit)
+    except Exception as exc:
+        logger.exception("Gagal ambil produk terbaru")
+        await update.message.reply_text(f"Gagal membaca produk: {exc}")
+        return
+
+    if not products:
+        await update.message.reply_text("Belum ada produk di database. Coba /scrape snack")
+        return
+
+    lines = [f"{len(products)} produk terbaru:"]
+    for product in products:
+        name = (product.name or "-")[:60]
+        lines.append(f"- {name} ({product.barcode})")
+    await update.message.reply_text("\n".join(lines)[:4000])
 
 
 def build_application():
-    """Buat dan konfigurasi Telegram Application.
+    """Buat Telegram Application dan daftarkan command handler.
 
-    Butuh env TELEGRAM_BOT_TOKEN. Token dibaca dari env/.env.
+    Membutuhkan TELEGRAM_BOT_TOKEN di env/.env.
     """
     try:
         from telegram.ext import ApplicationBuilder, CommandHandler
@@ -103,16 +213,17 @@ def build_application():
     app = ApplicationBuilder().token(token).build()
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("help", start))
-    app.add_handler(CommandHandler("cari", cari))
-    app.add_handler(CommandHandler("laporan", laporan))
+    app.add_handler(CommandHandler("scrape", scrape))
+    app.add_handler(CommandHandler("status", status))
+    app.add_handler(CommandHandler("terbaru", terbaru))
     return app
 
 
 def main() -> None:
-    """Jalankan bot Telegram dengan polling."""
+    """Jalankan bot Telegram polling."""
     logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
     app = build_application()
-    logger.info("Bot Telegram CekLabel Auto mulai polling...")
+    logger.info("Bot Telegram CekLabel Auto (manual scraping) mulai polling...")
     app.run_polling()
 
 
