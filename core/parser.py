@@ -11,8 +11,11 @@ import re
 from dataclasses import dataclass, asdict
 from typing import Any
 
-# Reuse existing dictionary knowledge when available; keep fallback for standalone use.
 def _load_dictionaries() -> dict:
+    """Muat kamus bahan dari app/ml/dictionaries; pakai fallback jika gagal.
+
+    Tujuannya: parser bisa dipakai mandiri (CLI/bot) tanpa harus import app penuh.
+    """
     import importlib.util
     import sys
     from pathlib import Path
@@ -83,6 +86,7 @@ class ParsedIngredients:
 
 
 def normalize_text(text: str) -> str:
+    """Normalisasi teks komposisi: lowercase, hapus persen/kurung, rapikan spasi."""
     text = (text or "").replace("\u00a0", " ")
     text = text.lower().strip()
     text = _PERCENT_RE.sub(" ", text)
@@ -92,6 +96,7 @@ def normalize_text(text: str) -> str:
 
 
 def split_ingredients(text: str) -> list[str]:
+    """Pecah teks komposisi menjadi daftar bahan yang sudah dibersihkan."""
     normalized = normalize_text(text)
     if not normalized:
         return []
@@ -110,6 +115,7 @@ def split_ingredients(text: str) -> list[str]:
 
 
 def _find_group(items: list[str], groups: dict[str, list[str]]) -> list[str]:
+    """Cari bahan yang cocok dengan kamus grup (gula, alergen, dll)."""
     found: list[str] = []
     haystack = " ; ".join(items)
     for canonical, aliases in groups.items():

@@ -29,7 +29,7 @@ _REGISTRY: dict[str, RuleSpec] = {}
 
 
 def rule(rule_id: str, *, label: str, severity: str = "warning", description: str = "") -> Callable[[RuleFunc], RuleFunc]:
-    """Decorator to register a rule function."""
+    """Decorator untuk mendaftarkan fungsi rule ke registry global."""
 
     def decorator(func: RuleFunc) -> RuleFunc:
         if rule_id in _REGISTRY:
@@ -47,15 +47,17 @@ def rule(rule_id: str, *, label: str, severity: str = "warning", description: st
 
 
 def registered_rules() -> list[RuleSpec]:
+    """Ambil semua rule yang sudah terdaftar."""
     return list(_REGISTRY.values())
 
 
 def clear_rules() -> None:
-    """Testing helper."""
+    """Hapus semua rule dari registry (dipakai saat testing)."""
     _REGISTRY.clear()
 
 
 def _coerce_hit(rule_id: str, label: str, severity: str, result: RuleHit | dict[str, Any] | None) -> RuleHit:
+    """Ubah hasil rule (dict/RuleHit/None) menjadi objek RuleHit yang seragam."""
     if result is None:
         return RuleHit(rule_id=rule_id, label=label, severity=severity, matched=False, message="Tidak terdeteksi")
     if isinstance(result, RuleHit):
@@ -72,7 +74,7 @@ def _coerce_hit(rule_id: str, label: str, severity: str, result: RuleHit | dict[
 
 
 def evaluate(product: Product, *, context: dict[str, Any] | None = None) -> ScanReport:
-    """Evaluate a product against all registered rules."""
+    """Jalankan semua rule terdaftar terhadap satu produk dan hitung skor."""
     ctx = context or {}
     parsed = parse_ingredients(product.ingredients_text)
     hits: list[RuleHit] = []
@@ -110,6 +112,7 @@ def evaluate(product: Product, *, context: dict[str, Any] | None = None) -> Scan
     description="Mendeteksi banyak sumber gula/sinonim gula dalam komposisi.",
 )
 def _rule_hidden_sugar(product: Product, parsed: ParsedIngredients, ctx: dict[str, Any]) -> dict[str, Any]:
+    """Deteksi gula tersembunyi dari sinonim gula atau kadar gula tinggi."""
     sugars = list(parsed.entities.get("hidden_sugars", []))
     threshold = int(ctx.get("hidden_sugar_min", 3))
     sugar_high = product.sugar_g is not None and product.sugar_g >= 15
@@ -140,6 +143,7 @@ def _rule_hidden_sugar(product: Product, parsed: ParsedIngredients, ctx: dict[st
 
 @rule("alergen", label="Alergen", severity="danger", description="Mendeteksi alergen umum.")
 def _rule_allergen(product: Product, parsed: ParsedIngredients, ctx: dict[str, Any]) -> dict[str, Any]:
+    """Deteksi alergen umum dan beri penalti lebih besar jika cocok profil user."""
     allergens = parsed.entities.get("allergens", [])
     user_allergens = {str(a).lower().strip() for a in ctx.get("user_allergens", []) if str(a).strip()}
     matched_user = [a for a in allergens if a.lower() in user_allergens] if user_allergens else []
@@ -163,6 +167,7 @@ def _rule_allergen(product: Product, parsed: ParsedIngredients, ctx: dict[str, A
 
 @rule("pengawet", label="Pengawet", severity="warning", description="Mendeteksi bahan pengawet.")
 def _rule_preservative(product: Product, parsed: ParsedIngredients, ctx: dict[str, Any]) -> dict[str, Any]:
+    """Deteksi bahan pengawet dalam komposisi."""
     items = parsed.entities.get("preservatives", [])
     return {
         "matched": bool(items),
@@ -174,6 +179,7 @@ def _rule_preservative(product: Product, parsed: ParsedIngredients, ctx: dict[st
 
 @rule("pemanis_buatan", label="Pemanis Buatan", severity="warning", description="Mendeteksi pemanis buatan.")
 def _rule_sweetener(product: Product, parsed: ParsedIngredients, ctx: dict[str, Any]) -> dict[str, Any]:
+    """Deteksi pemanis buatan; penalti lebih berat untuk mode anak."""
     items = parsed.entities.get("artificial_sweeteners", [])
     child = bool(ctx.get("child_mode"))
     impact = (-20 if child else -8) if items else 0
@@ -187,6 +193,7 @@ def _rule_sweetener(product: Product, parsed: ParsedIngredients, ctx: dict[str, 
 
 @rule("pewarna_buatan", label="Pewarna Buatan", severity="info", description="Mendeteksi pewarna buatan/pewarna tambahan.")
 def _rule_color(product: Product, parsed: ParsedIngredients, ctx: dict[str, Any]) -> dict[str, Any]:
+    """Deteksi pewarna buatan/tambahan."""
     items = parsed.entities.get("artificial_colors", [])
     return {
         "matched": bool(items),
@@ -198,6 +205,7 @@ def _rule_color(product: Product, parsed: ParsedIngredients, ctx: dict[str, Any]
 
 @rule("natrium_tinggi", label="Natrium/Garam Tinggi", severity="warning", description="Mendeteksi garam/natrium tinggi.")
 def _rule_sodium(product: Product, parsed: ParsedIngredients, ctx: dict[str, Any]) -> dict[str, Any]:
+    """Deteksi natrium/garam tinggi berdasarkan data nutrisi."""
     salt = product.salt_g
     sodium_mg = (salt * 400) if salt is not None else None  # approx sodium mg/100g
     matched = sodium_mg is not None and sodium_mg >= 600
@@ -209,6 +217,7 @@ def _rule_sodium(product: Product, parsed: ParsedIngredients, ctx: dict[str, Any
 
 @rule("msg_penguat_rasa", label="MSG/Penguat Rasa", severity="info", description="Mendeteksi MSG/penguat rasa.")
 def _rule_msg(product: Product, parsed: ParsedIngredients, ctx: dict[str, Any]) -> dict[str, Any]:
+    """Deteksi MSG/penguat rasa."""
     items = parsed.entities.get("flavor_enhancers", [])
     return {
         "matched": bool(items),
@@ -220,6 +229,7 @@ def _rule_msg(product: Product, parsed: ParsedIngredients, ctx: dict[str, Any]) 
 
 @rule("profil_diabetes", label="Waspada Diabetes", severity="warning", description="Peringatan untuk profil diabetes/gula tinggi.")
 def _rule_diabetes(product: Product, parsed: ParsedIngredients, ctx: dict[str, Any]) -> dict[str, Any]:
+    """Beri peringatan gula tinggi jika konteks user adalah diabetes."""
     conditions = {str(c).lower() for c in ctx.get("conditions", [])}
     diabetes = "diabetes" in conditions or bool(ctx.get("profile_diabetes"))
     sugar = product.sugar_g

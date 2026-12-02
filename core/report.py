@@ -12,14 +12,20 @@ from .scraper import load_products
 
 
 def _utc_date() -> str:
+    """Kembalikan tanggal UTC hari ini (YYYY-MM-DD) untuk label laporan."""
     return datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
 
 def evaluate_products(products: list[Product], *, context: dict[str, Any] | None = None) -> list[ScanReport]:
+    """Evaluasi sekumpulan produk dengan rule engine."""
     return [evaluate(p, context=context) for p in products]
 
 
 def build_daily_report(db_path: str, *, limit: int = 50, context: dict[str, Any] | None = None, new_products: int | None = None) -> dict[str, Any]:
+    """Buat ringkasan laporan harian dari produk di SQLite.
+
+    Output berisi headline, jumlah produk terflag, hitungan rule, dan detail laporan.
+    """
     products = load_products(db_path, limit=limit)
     reports = evaluate_products(products, context=context)
     rule_counter: Counter[str] = Counter()
@@ -52,6 +58,7 @@ def build_daily_report(db_path: str, *, limit: int = 50, context: dict[str, Any]
 
 
 def format_daily_report_headline(summary: dict[str, Any]) -> str:
+    """Buat headline singkat laporan, mis. '5 produk baru hari ini, 2 mengandung gula tersembunyi'."""
     new_products = summary.get("new_products")
     total = summary.get("total_products", 0)
     base_count = new_products if isinstance(new_products, int) else total
@@ -69,6 +76,7 @@ def format_daily_report_headline(summary: dict[str, Any]) -> str:
 
 
 def format_daily_report_text(summary: dict[str, Any]) -> str:
+    """Format ringkasan laporan menjadi teks yang enak dibaca di CLI/Telegram."""
     lines = [
         f"Laporan Harian CekLabel Auto - {summary.get('date', _utc_date())}",
         format_daily_report_headline(summary),
