@@ -1,13 +1,10 @@
-"""Daily report generation for CekLabel Auto."""
+"""Pembuatan laporan harian dari produk yang ada di SQLite."""
 
 from __future__ import annotations
 
-from collections import Counter
 from datetime import datetime, timezone
 from typing import Any
 
-from .models import Product, ScanReport
-from .rules import evaluate
 from .scraper import load_products
 
 
@@ -16,63 +13,45 @@ def _utc_date() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
 
-def evaluate_products(products: list[Product], *, context: dict[str, Any] | None = None) -> list[ScanReport]:
-    """Evaluasi sekumpulan produk dengan rule engine."""
-    return [evaluate(p, context=context) for p in products]
+def build_daily_report(
+    db_path: str,
+    *,
+    limit: int = 50,
+    new_products: int | None = None,
+) -> dict[str, Any]:
+    """Buat ringkasan harian sederhana dari produk di SQLite.
 
-
-def build_daily_report(db_path: str, *, limit: int = 50, context: dict[str, Any] | None = None, new_products: int | None = None) -> dict[str, Any]:
-    """Buat ringkasan laporan harian dari produk di SQLite.
-
-    Output berisi headline, jumlah produk terflag, hitungan rule, dan detail laporan.
+    Karena rule engine dihapus, laporan fokus ke jumlah produk dan daftar terbaru.
     """
     products = load_products(db_path, limit=limit)
-    reports = evaluate_products(products, context=context)
-    rule_counter: Counter[str] = Counter()
-    flagged = []
-    for report in reports:
-        matched = report.matched_hits
-        for hit in matched:
-            rule_counter[hit.rule_id] += 1
-        if matched:
-            flagged.append(
-                {
-                    "barcode": report.product.barcode,
-                    "name": report.product.name,
-                    "score": report.score,
-                    "matched_rules": [h.rule_id for h in matched],
-                }
-            )
+    total = len(products)
+
+    top_products = [
+        {
+            "barcode": p.barcode,
+            "name": p.name,
+            "brands": p.brands,
+            "ingredients_text": p.ingredients_text,
+        }
+        for p in products[:10]
+    ]
 
     summary = {
         "date": _utc_date(),
-        "total_products": len(reports),
+        "total_products": total,
         "new_products": int(new_products) if new_products is not None else None,
-        "flagged_products": len(flagged),
-        "rule_counts": dict(rule_counter),
-        "top_flagged": flagged[:10],
-        "reports": [r.to_dict() for r in reports],
+        "top_products": top_products,
     }
     summary["headline"] = format_daily_report_headline(summary)
     return summary
 
 
 def format_daily_report_headline(summary: dict[str, Any]) -> str:
-    """Buat headline singkat laporan, mis. '5 produk baru hari ini, 2 mengandung gula tersembunyi'."""
-    new_products = summary.get("new_products")
-    total = summary.get("total_products", 0)
-    base_count = new_products if isinstance(new_products, int) else total
-    flagged = summary.get("flagged_products", 0)
-    rule_counts = summary.get("rule_counts", {}) or {}
-    # Prefer gula_tersembunyi for the requested headline style.
-    sugar_count = rule_counts.get("gula_tersembunyi")
-    if sugar_count is None and rule_counts:
-        sugar_count = next(iter(rule_counts.values()))
-        rule_name = next(iter(rule_counts.keys()))
-        return f"{base_count} produk baru hari ini, {sugar_count} mengandung indikasi {rule_name.replace('_', ' ')}"
-    if sugar_count is None:
-        return f"{base_count} produk baru hari ini, {flagged} produk terflag aturan"
-    return f"{base_count} produk baru hari ini, {sugar_count} mengandung gula tersembunyi"
+    """Buat headline singkat laporan harian."""
+    base_count = summary.get("new_products")
+    if not isinstance(base_count, int):
+        base_count = int(summary.get("total_products", 0) or 0)
+    return f"{base_count} produk baru hari ini, {summary.get('total_products', 0)} produk tersedia di database"
 
 
 def format_daily_report_text(summary: dict[str, Any]) -> str:
@@ -80,21 +59,17 @@ def format_daily_report_text(summary: dict[str, Any]) -> str:
     lines = [
         f"Laporan Harian CekLabel Auto - {summary.get('date', _utc_date())}",
         format_daily_report_headline(summary),
-        f"Total produk diperiksa: {summary.get('total_products', 0)}",
-        f"Produk terflag: {summary.get('flagged_products', 0)}",
+        f"Total produk di database (sample): {summary.get('total_products', 0)}",
     ]
-    rule_counts = summary.get("rule_counts", {}) or {}
-    if rule_counts:
-        lines.append("Temuan aturan:")
-        for rule_id, count in sorted(rule_counts.items(), key=lambda x: (-x[1], x[0])):
-            lines.append(f"- {rule_id}: {count}")
+
+    top_products = summary.get("top_products", []) or []
+    if top_products:
+        lines.append("Produk terbaru:")
+        for item in top_products[:5]:
+            name = item.get("name", "-")
+            barcode = item.get("barcode", "-")
+            lines.append(f"- {name} ({barcode})")
     else:
-        lines.append("Tidak ada temuan aturan pada batch ini.")
-    top = summary.get("top_flagged", []) or []
-    if top:
-        lines.append("Produk terflag teratas:")
-        for item in top[:5]:
-            lines.append(
-                f"- {item.get('name','-')} ({item.get('barcode','-')}), skor {item.get('score', '-')}, aturan: {', '.join(item.get('matched_rules', []))}"
-            )
+        lines.append("Belum ada data produk di database.")
+
     return "\n".join(lines)

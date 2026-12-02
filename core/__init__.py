@@ -1,17 +1,7 @@
-"""Core automation package for CekLabel Auto.
+"""Core package untuk CekLabel Auto."""
 
-Modules are importable by the Flask web app and runnable via CLI/bot.
-"""
-
-from .models import Product, RuleHit, ScanReport
+from .models import Product
 from .parser import parse_ingredients
-from .rules import evaluate, rule
+from .scraper import scrape_open_food_facts, load_products
 
-__all__ = [
-    "Product",
-    "RuleHit",
-    "ScanReport",
-    "parse_ingredients",
-    "evaluate",
-    "rule",
-]
+__all__ = ["Product", "parse_ingredients", "scrape_open_food_facts", "load_products"]

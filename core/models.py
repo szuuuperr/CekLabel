@@ -1,4 +1,4 @@
-"""Dataclass models used by the CekLabel Auto pipeline."""
+"""Dataclass model untuk data produk CekLabel Auto."""
 
 from __future__ import annotations
 
@@ -8,12 +8,13 @@ from typing import Any
 
 
 def _utc_now_iso() -> str:
+    """Kembalikan waktu UTC sekarang dalam format ISO string."""
     return datetime.now(timezone.utc).isoformat()
 
 
 @dataclass(slots=True)
 class Product:
-    """Normalized product record from Open Food Facts or other sources."""
+    """Data produk yang sudah dinormalisasi dari Open Food Facts."""
 
     source: str
     barcode: str
@@ -28,6 +29,7 @@ class Product:
 
     @property
     def sugar_g(self) -> float | None:
+        """Ambil kadar gula per 100g jika tersedia."""
         value = self.nutriments.get("sugars_100g")
         try:
             return float(value) if value is not None else None
@@ -36,6 +38,7 @@ class Product:
 
     @property
     def salt_g(self) -> float | None:
+        """Ambil kadar garam per 100g jika tersedia."""
         value = self.nutriments.get("salt_100g")
         try:
             return float(value) if value is not None else None
@@ -43,45 +46,7 @@ class Product:
             return None
 
     def to_dict(self) -> dict[str, Any]:
+        """Ubah Product ke dict (tanpa field raw agar ringkas)."""
         data = asdict(self)
         data.pop("raw", None)
         return data
-
-
-@dataclass(slots=True)
-class RuleHit:
-    """Result of a single rule evaluation."""
-
-    rule_id: str
-    label: str
-    severity: str  # info | warning | danger
-    matched: bool
-    message: str
-    evidence: list[str] = field(default_factory=list)
-    score_impact: int = 0
-
-    def to_dict(self) -> dict[str, Any]:
-        return asdict(self)
-
-
-@dataclass(slots=True)
-class ScanReport:
-    """Aggregated report for a product or daily batch."""
-
-    product: Product
-    hits: list[RuleHit] = field(default_factory=list)
-    score: int = 100
-    created_at: str = field(default_factory=_utc_now_iso)
-
-    @property
-    def matched_hits(self) -> list[RuleHit]:
-        return [hit for hit in self.hits if hit.matched]
-
-    def to_dict(self) -> dict[str, Any]:
-        return {
-            "product": self.product.to_dict(),
-            "hits": [hit.to_dict() for hit in self.hits],
-            "matched_hits": [hit.to_dict() for hit in self.matched_hits],
-            "score": self.score,
-            "created_at": self.created_at,
-        }
