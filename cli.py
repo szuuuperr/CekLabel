@@ -1,6 +1,6 @@
-"""CLI for CekLabel Auto (Scripting track).
+"""CLI untuk CekLabel Auto.
 
-Usage examples:
+Contoh pemakaian:
   python cli.py scrape --query snack --page-size 20
   python cli.py report --db instance/ceklabel_auto.sqlite3
   python cli.py check --text "gula, maltodekstrin, natrium benzoat"
@@ -17,7 +17,7 @@ from pathlib import Path
 from core.models import Product
 from core.report import build_daily_report, format_daily_report_text
 from core.rules import evaluate, registered_rules
-from core.scraper import DEFAULT_DB, load_products, scrape_daily, scrape_open_food_facts
+from core.scraper import DEFAULT_DB, load_products, scrape_open_food_facts
 
 
 def _setup_logging(verbose: bool) -> None:
@@ -28,10 +28,13 @@ def _setup_logging(verbose: bool) -> None:
 
 
 def cmd_scrape(args: argparse.Namespace) -> int:
-    if args.store_source:
-        result = scrape_daily(args.db, query=args.query, page_size=args.page_size, page=args.page, store_source=args.store_source)
-    else:
-        result = scrape_open_food_facts(args.db, query=args.query, page_size=args.page_size, page=args.page)
+    """Jalankan scraping Open Food Facts dan simpan hasilnya ke SQLite."""
+    result = scrape_open_food_facts(
+        args.db,
+        query=args.query,
+        page_size=args.page_size,
+        page=args.page,
+    )
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0
 
@@ -94,12 +97,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--verbose", action="store_true", help="Enable debug logging")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    p_scrape = sub.add_parser("scrape", help="Scrape Open Food Facts (and optional store source) to SQLite")
-    p_scrape.add_argument("--db", default=str(DEFAULT_DB))
-    p_scrape.add_argument("--query", default="snack")
-    p_scrape.add_argument("--page-size", type=int, default=20)
-    p_scrape.add_argument("--page", type=int, default=1)
-    p_scrape.add_argument("--store-source", default=None, help="Optional local JSON/CSV file or robots-allowed URL")
+    p_scrape = sub.add_parser("scrape", help="Ambil produk dari Open Food Facts API lalu simpan ke SQLite")
+    p_scrape.add_argument("--db", default=str(DEFAULT_DB), help="Path database SQLite")
+    p_scrape.add_argument("--query", default="snack", help="Kata kunci pencarian produk")
+    p_scrape.add_argument("--page-size", type=int, default=20, help="Jumlah produk per halaman (1-100)")
+    p_scrape.add_argument("--page", type=int, default=1, help="Nomor halaman")
     p_scrape.set_defaults(func=cmd_scrape)
 
     p_report = sub.add_parser("report", help="Build daily report from local DB")
